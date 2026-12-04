@@ -174,7 +174,7 @@ CMS:https://www.rcmncchannels.mncgroup.com`,prod:"https://www.mncchannels.com",t
 3.2 Continous Development`,pm:"Chaerul Ismanto",sa:"Functional ERP",dev:"Badra, Rahmat, Rizka, Sarip",user:"User MNCH",staging:"-",prod:"-",targetLive:"-",priority:"High",stage:"Live"},"Odoo Finance FTA":{section:`3.Odoo ERP
 3.2 Continous Development`,pm:"Chaerul Ismanto",sa:"Functional ERP",dev:"Badra, Rahmat, Rizka, Sarip",user:"User FTA",staging:"-",prod:"-",targetLive:"-",priority:"High",stage:"Live"},"Odoo Finance MNCP":{section:`3.Odoo ERP
 3.2 Continous Development`,pm:"Chaerul Ismanto",sa:"Functional ERP",dev:"Badra, Rahmat, Rizka, Sarip",user:"User MNCP",staging:"-",prod:"-",targetLive:"-",priority:"High",stage:"Live"},"Odoo Finance IMG":{section:`3.Odoo ERP
-3.2 Continous Development`,pm:"Chaerul Ismanto",sa:"Functional ERP",dev:"Badra, Rahmat, Rizka, Sarip",user:"User IMG",staging:"-",prod:"https://imgodooerp.mncgroup.com/",targetLive:"-",priority:"High",stage:"Live"}};var f=[{no:1,proj:"Website Jual Aset dan Resources (Website)",staging:"https://staging.jualaset.id/",prod:"-",info:"Web site that information asset MNC group to the visitor about Asset that can be sell"},{no:2,proj:"Website Billiard /POBSI (Website)",staging:"-",prod:"https://www.pobsi.org",info:"Web Company profile about pobsi organization (Persatuan Olahraga Billiard)"},{no:3,proj:"CCSA (Web Apps)",staging:"-",prod:"https://ccsa.mncgroup.com",info:"Web Application that support Unit MNC group to make unit Comply with SOP which is user can be input the System by methode Self Assement"},{no:4,proj:"MNC Channel (Website)",staging:"-",prod:"https://mncchannels.com/",info:"Web site company profile about MNC Channels"},{no:5,proj:"MNC Animations (Website)",staging:"-",prod:"https://www.mncanimation.com",info:"Web site company profile MNC Animation"},{no:6,proj:"Website GTV / Global TV (Website)",staging:"-",prod:"https://gtv.id",info:"Web site Company Profile GTV (Global TV)"},{no:7,proj:"Talent Casting (Web Apps)",staging:"-",prod:"https://talentcasting.mncgroup.com",info:"Web application that record registered talent for internal"},{no:8,proj:"IDMS (Identity management System) (Web Apps)",staging:"-",prod:"https://idms.mncgroup.com/",info:"Web Application that can handle automation employee resign and set inactive user email /domain triggered by HRD user"},{no:9,proj:"MNC Content eCommerce (Website)",staging:"https://rcmnccontents-v4.mncgroup.com/access-gateway",prod:"https://mnccontents.com/",info:"Web site company profile about information content Inventory MNC group"},{no:10,proj:"Federasi Futsal Indonesia (FFI) (Web site)",staging:"-",prod:"https://futsalindonesia.org/",info:"Web site company profile about Futsal Organization"},{no:11,proj:"User Authentication Engine (MNC User) (Web Apps)",staging:"-",prod:"https://users.mncgroup.com",info:"Internal web application use for register Authentication user from others application which purpose"},{no:12,proj:"Messaging Engine (MNC Notification Sender) (Web Apps)",staging:"-",prod:"https://msender.mncgroup.com",info:"Internal web application that can otomatic notification that can be integrated with other System"},{no:13,proj:"e-Form (Phase1) (Web Apps)",staging:"-",prod:"https://devhris.mncgroup.com/eform/",info:"Web app that can be use to mnc user to request AFR (Access Request Forms) & HRF (Hardware Request Forms)"},{no:14,proj:"Carpool Holding (Web Apps)",staging:"-",prod:"https://carpool.mncgroup.com",info:"Carpool Holding (Web Apps)"},{no:15,proj:"Carpool Unit (Web Apps)",staging:"-",prod:"-",info:"Application Support for Booking Car and Driver Unit MNC (3FTA, MNC Vision & Others unit)"},{no:16,proj:"DMS (Web Apps)",staging:"-",prod:"https://dms.mncgroup.com/",info:"Digital Document Application for all unit"},{no:17,proj:"Learning Management System (Website)",staging:"-",prod:"-",info:"Web Apps to manage data learning management"},{no:18,proj:"Legal System (Web Apps)",staging:"-",prod:"https://legalSystem.mncgroup.com/login",info:"Web Apps for Tracking Legal Document sign off MNC TBK"},{no:19,proj:"MNC Content (Website)",staging:"-",prod:"https://mnccontents.com/",info:"Company profiles website for MNC Content"},{no:20,proj:"MNC Group (WebSite)",staging:"-",prod:"https://www.mncgroup.com/",info:"Company profile's website"},{no:21,proj:"MNC Licensing (WebSite )",staging:"-",prod:"https://mnclicensing.co.id",info:"Company profile's website about Unit MNC Licencing"},{no:22,proj:"OMS MDI (Web Apps)",staging:"-",prod:"https://omsmdi.mncgroup.com",info:"Web Apps Support for transaction Media Order to Billing and integration with Oracle Finance (RCTI+)"},{no:23,proj:"OMS MPI (Web Apps)",staging:"-",prod:"https://omSystem.mncgroup.com/",info:"Web Apps Support for transaction Media Order to Billing and integration with Oracle Finance (MNC Portal Indonesia)"},{no:24,proj:"MNC MI (Website)",staging:"-",prod:"https://www.mnc.co.id/en",info:"Company Profiles Website MNC Media Investment Ltd, saat ini web tersebut di alihkan/diredirect"},{no:25,proj:"MNC Peduli (Web site)",staging:"-",prod:"https://www.mncpeduli.org/",info:"Company profile Website and Donation online with Payment Gateway (Infokom & MotionPay)"},{no:26,proj:"MNC User (Web Apps)",staging:"-",prod:"https://users.mncgroup.com",info:"Integration Web Apps for all user Register in exchange domain integration with Web Apps existing"},{no:27,proj:"MNC Studio's International (MSI) (Website)",staging:"-",prod:"https://www.mncdigital.com/",info:"Company Profiles Website MNC Studio's International"},{no:28,proj:"MNC University (web Site)",staging:"-",prod:"https://mncu.ac.id/",info:"SIAKAD Web Apps : Web Apps Information System Academic"},{no:29,proj:"MEDIACOM (Website)",staging:"-",prod:"https://www.mediacom.co.id",info:"Company Profiles Website PT Global Mediacom Tbk."},{no:30,proj:"MNC Tbk (Website)",staging:"-",prod:"https://www.mnc.co.id",info:"MNC Tbk (Website)"},{no:31,proj:"MNC Games / Esport Star Indonesia (Website)",staging:"-",prod:"https://www.esportsstarindonesia.id/en",info:"Company Profiles Website MNC Esport Star Indonesia"},{no:32,proj:"Odoo Finance (Web Apps)",staging:"-",prod:"https://odooerp3tvpregolive.mncgroup.com/web/login",info:"Finance System Web Apps Implemented : MNC Holding , 3FTV (RCTI, MNCTV, GTV), MNCP"},{no:33,proj:"Odoo HR (Web Apps)",staging:"-",prod:"https://mnchodoohr.mncgroup.com",info:"HR System Web Apps"},{no:34,proj:"SOS (Sales Order System) (Web Apps)",staging:"-",prod:"-",info:"Web Apps questioner about practical policy activity in unit business"},{no:35,proj:"Visqual (Web Apps)",staging:"-",prod:"https://visqual.mncgroup.com/",info:"Project Management Tools (Internal Development)"},{no:36,proj:"PLMS(Web Apps)",staging:"https://rcplms-v2.mncgroup.com/login",prod:"http://plms.mncgroup.com/",info:"Web Apps questioner about practical policy activity in unit business"},{no:37,proj:"RCTI (Web Apps)",staging:"-",prod:"https://www.rcti.tv",info:"Web site company profile Rcti (Rajawali Citra Televisi Indonesia)"},{no:38,proj:"Transmission Monitoring Center (TMC) (Web Apps)",staging:"-",prod:"https://tmc.mncgroup.com",info:"Web App Transmission monitoring Center for Inews Technic Team"},{no:39,proj:"MNC Group-VP (Website)",staging:"-",prod:"https://www.mncgroup-vp.com",info:"Website company Video Profile about MNC Group"},{no:40,proj:"MVN (MNC Vision Networks) (Web site)",staging:"-",prod:"https://www.mncvisionnetwork.com",info:"Website company Profile about MNC Vision Network"},{no:41,proj:"MNC Pictures (Web site)",staging:"-",prod:"https://www.mncpictures.com",info:"Website company Profile about MNC Pictures"},{no:42,proj:"Star Media Nusantara (SMN) (Web site)",staging:"-",prod:"https://www.starmedianusantara.com",info:"Website company Profile about Start Media Nusantara"},{no:43,proj:"OMS Contents",staging:"oms-staging.mncgroup.com / devcontents_v2.mncgroup.com",prod:"omscontents.mncgroup.com",info:"Website application for process selling program to client."},{no:45,proj:"MNC ASIA HOLDING",staging:"-",prod:"mncasiaholding.com",info:"Website company Profile about MNC Media & Entertainment focuses on four key business pillars: FTA TV, Pay TV and ICT, iNews Media Group, Digital and Content."},{no:46,proj:"RnD",staging:"-",prod:"-",info:"-"}];var Y=A=>String(A??"-").replace(/[&<>"']/g,g=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[g]||g),$=UA,c=(A,g)=>`<tr><td>${Y(A)}</td><td>${Y(g||"-")}</td></tr>`;async function sA(A,g=new Date,C="Excel mingguan",I=null,o=[null,null],w){let D=O(o);if(!D[0]||!D[1])throw new Error("Unggah screenshot gambar 1 dan 2 terlebih dahulu.");if(!I)throw new Error("Unggah Excel pivot Odoo untuk diagram 3 terlebih dahulu.");let B=window.open("","_blank");if(!B)throw new Error("Browser memblokir tab laporan. Izinkan pop-up, lalu coba lagi.");try{D=await Promise.all(D.map(image=>image?YA(image):null));w?.(10,"Menyiapkan data laporan\u2026"),await W();let Q=g.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}),E=`<header><h1>Weekly Update ${Y(Q)}</h1><p>IT Corporate Application</p></header>`,M=kA(A),S="",F=M.map(G=>{let i=v(A).filter(U=>U.Project===G),a=[...new Set(i.map(U=>U.PIC).filter(U=>U!=="-"))].join(", ")||"-",t=Object.keys($).find(U=>U.toLowerCase()===G.toLowerCase())||Object.keys($).find(U=>U.toLowerCase().includes(G.toLowerCase())||G.toLowerCase().includes(U.toLowerCase())),l=t?$[t]??{}:{},s=l.section&&l.section!==S?`<h2>${Y(l.section).replace(/\n/g,"<br>")}</h2>`:"";return l.section&&(S=l.section),`<section class="page">${E}${s}<table class="meta"><tbody>${c("Project Name",G)}${c("PM",l.pm)}${c("SA",l.sa)}${c("Developer",l.dev)}${c("User (PIC)",l.user||a)}${c("URL Web \u2014 Staging",l.staging)}${c("URL Web \u2014 Production",l.prod)}${c("Business Owner",projectBusinessOwners(A,G))}${c("Target Live",l.targetLive)}${c("Project Priority",l.priority)}${c("Project Stage",l.stage)}</tbody></table><table><thead><tr><th>No</th><th>Task Name</th><th>Task Status</th><th>Task Type</th><th>PIC</th><th>Due Date</th><th>Actual Date</th><th>Note</th></tr></thead><tbody>${i.map((U,m)=>`<tr><td>${m+1}</td><td>${Y(U["Task Name"])}</td><td>${Y(U.Status)}</td><td>${Y(U.Type)}</td><td>${Y(U.PIC)}</td><td>${Y(U["Due Date"])}</td><td>${Y(U["Actual Date"]||U.From)}</td><td></td></tr>`).join("")}</tbody></table></section>`}).join("");w?.(40,"Tabel proyek selesai. Menyiapkan gambar dan diagram\u2026"),await W();let J=D.map((G,i)=>`<section class="page chart-page">${E}<h2>${i+1}. ${Y(x[i])}</h2><div class="image-wrap"><img src="${Y(G)}" alt="${Y(x[i])}"></div><p class="source">Source: https://helpdesk.mncgroup.com/ \xB7 Screenshot yang diunggah</p></section>`).join("")+KA(A,!0,I).slice(2).map(G=>G.map(i=>`<section class="page chart-page">${E}<h2>3. ${Y(i.title)}</h2><p>${Y(i.subtitle)}</p><p>Total records: ${i.total} \xB7 Generated: ${Y(Q)}</p><div class="report-chart">${FA(i)}</div><p class="source">Source: ${Y(I.filename)} \xB7 Count dari pivot Tasks Analysis; status dan tanggal tidak tersedia di pivot</p></section>`).join("")).join(""),R=`<section class="page">${E}<h3>Release Period 1 Jan \u2013 31 July 2026:</h3><table><thead><tr><th>No</th><th>Website / Web Apps</th><th>Details</th></tr></thead><tbody><tr><td>1</td><td>OMS Contents</td><td>Order management system</td></tr><tr><td>2</td><td>MNC ASIA HOLDING</td><td>Company Profile</td></tr><tr><td>3</td><td>IMS</td><td>Inventory management system</td></tr><tr><td>4</td><td>RnD</td><td>Dashboard</td></tr></tbody></table><h3>Ready to Release Period 1 Jan \u2013 30 July 2026:</h3><table><thead><tr><th>No</th><th>Website / Web Apps</th><th>Details</th></tr></thead><tbody><tr><td>1</td><td>Talent Casting Revamp</td><td></td></tr></tbody></table></section>`,k=Array.from({length:Math.ceil(f.length/12)},(G,i)=>`<section class="page">${E}${i===0?"<h2>Wiki</h2>":""}<table><thead><tr><th>No</th><th>Project Name</th><th>URL STAGING</th><th>URL PROD</th><th>Project Info</th></tr></thead><tbody>${f.slice(i*12,(i+1)*12).map(a=>`<tr><td>${Y(a.no)}</td><td>${Y(a.proj)}</td><td>${Y(a.staging)}</td><td>${Y(a.prod)}</td><td>${Y(a.info)}</td></tr>`).join("")}</tbody></table></section>`).join("");B.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Weekly Update ${Y(Q)}</title><style>:root{--report-paper:#fff;--report-ink:#172126;--report-muted:#57636c;--report-grid:#dbe1e5;--report-surround:#525659;--report-toolbar:#172126;--report-on-series:#fff;--report-series-0:#287bbc;--report-series-1:#cf554d;--report-series-2:#18856a;--report-series-3:#9a7526;--report-series-4:#7756a1;--report-series-5:#377a83;--report-series-6:#ba5679;--report-series-7:#59636d;--report-shadow:0 2px 14px #2226}
+3.2 Continous Development`,pm:"Chaerul Ismanto",sa:"Functional ERP",dev:"Badra, Rahmat, Rizka, Sarip",user:"User IMG",staging:"-",prod:"https://imgodooerp.mncgroup.com/",targetLive:"-",priority:"High",stage:"Live"}};var f=[{no:1,proj:"Website Jual Aset dan Resources (Website)",staging:"https://staging.jualaset.id/",prod:"-",info:"Web site that information asset MNC group to the visitor about Asset that can be sell"},{no:2,proj:"Website Billiard /POBSI (Website)",staging:"-",prod:"https://www.pobsi.org",info:"Web Company profile about pobsi organization (Persatuan Olahraga Billiard)"},{no:3,proj:"CCSA (Web Apps)",staging:"-",prod:"https://ccsa.mncgroup.com",info:"Web Application that support Unit MNC group to make unit Comply with SOP which is user can be input the System by methode Self Assement"},{no:4,proj:"MNC Channel (Website)",staging:"-",prod:"https://mncchannels.com/",info:"Web site company profile about MNC Channels"},{no:5,proj:"MNC Animations (Website)",staging:"-",prod:"https://www.mncanimation.com",info:"Web site company profile MNC Animation"},{no:6,proj:"Website GTV / Global TV (Website)",staging:"-",prod:"https://gtv.id",info:"Web site Company Profile GTV (Global TV)"},{no:7,proj:"Talent Casting (Web Apps)",staging:"-",prod:"https://talentcasting.mncgroup.com",info:"Web application that record registered talent for internal"},{no:8,proj:"IDMS (Identity management System) (Web Apps)",staging:"-",prod:"https://idms.mncgroup.com/",info:"Web Application that can handle automation employee resign and set inactive user email /domain triggered by HRD user"},{no:9,proj:"MNC Content eCommerce (Website)",staging:"https://rcmnccontents-v4.mncgroup.com/access-gateway",prod:"https://mnccontents.com/",info:"Web site company profile about information content Inventory MNC group"},{no:10,proj:"Federasi Futsal Indonesia (FFI) (Web site)",staging:"-",prod:"https://futsalindonesia.org/",info:"Web site company profile about Futsal Organization"},{no:11,proj:"User Authentication Engine (MNC User) (Web Apps)",staging:"-",prod:"https://users.mncgroup.com",info:"Internal web application use for register Authentication user from others application which purpose"},{no:12,proj:"Messaging Engine (MNC Notification Sender) (Web Apps)",staging:"-",prod:"https://msender.mncgroup.com",info:"Internal web application that can otomatic notification that can be integrated with other System"},{no:13,proj:"e-Form (Phase1) (Web Apps)",staging:"-",prod:"https://devhris.mncgroup.com/eform/",info:"Web app that can be use to mnc user to request AFR (Access Request Forms) & HRF (Hardware Request Forms)"},{no:14,proj:"Carpool Holding (Web Apps)",staging:"-",prod:"https://carpool.mncgroup.com",info:"Carpool Holding (Web Apps)"},{no:15,proj:"Carpool Unit (Web Apps)",staging:"-",prod:"-",info:"Application Support for Booking Car and Driver Unit MNC (3FTA, MNC Vision & Others unit)"},{no:16,proj:"DMS (Web Apps)",staging:"-",prod:"https://dms.mncgroup.com/",info:"Digital Document Application for all unit"},{no:17,proj:"Learning Management System (Website)",staging:"-",prod:"-",info:"Web Apps to manage data learning management"},{no:18,proj:"Legal System (Web Apps)",staging:"-",prod:"https://legalSystem.mncgroup.com/login",info:"Web Apps for Tracking Legal Document sign off MNC TBK"},{no:19,proj:"MNC Content (Website)",staging:"-",prod:"https://mnccontents.com/",info:"Company profiles website for MNC Content"},{no:20,proj:"MNC Group (WebSite)",staging:"-",prod:"https://www.mncgroup.com/",info:"Company profile's website"},{no:21,proj:"MNC Licensing (WebSite )",staging:"-",prod:"https://mnclicensing.co.id",info:"Company profile's website about Unit MNC Licencing"},{no:22,proj:"OMS MDI (Web Apps)",staging:"-",prod:"https://omsmdi.mncgroup.com",info:"Web Apps Support for transaction Media Order to Billing and integration with Oracle Finance (RCTI+)"},{no:23,proj:"OMS MPI (Web Apps)",staging:"-",prod:"https://omSystem.mncgroup.com/",info:"Web Apps Support for transaction Media Order to Billing and integration with Oracle Finance (MNC Portal Indonesia)"},{no:24,proj:"MNC MI (Website)",staging:"-",prod:"https://www.mnc.co.id/en",info:"Company Profiles Website MNC Media Investment Ltd, saat ini web tersebut di alihkan/diredirect"},{no:25,proj:"MNC Peduli (Web site)",staging:"-",prod:"https://www.mncpeduli.org/",info:"Company profile Website and Donation online with Payment Gateway (Infokom & MotionPay)"},{no:26,proj:"MNC User (Web Apps)",staging:"-",prod:"https://users.mncgroup.com",info:"Integration Web Apps for all user Register in exchange domain integration with Web Apps existing"},{no:27,proj:"MNC Studio's International (MSI) (Website)",staging:"-",prod:"https://www.mncdigital.com/",info:"Company Profiles Website MNC Studio's International"},{no:28,proj:"MNC University (web Site)",staging:"-",prod:"https://mncu.ac.id/",info:"SIAKAD Web Apps : Web Apps Information System Academic"},{no:29,proj:"MEDIACOM (Website)",staging:"-",prod:"https://www.mediacom.co.id",info:"Company Profiles Website PT Global Mediacom Tbk."},{no:30,proj:"MNC Tbk (Website)",staging:"-",prod:"https://www.mnc.co.id",info:"MNC Tbk (Website)"},{no:31,proj:"MNC Games / Esport Star Indonesia (Website)",staging:"-",prod:"https://www.esportsstarindonesia.id/en",info:"Company Profiles Website MNC Esport Star Indonesia"},{no:32,proj:"Odoo Finance (Web Apps)",staging:"-",prod:"https://odooerp3tvpregolive.mncgroup.com/web/login",info:"Finance System Web Apps Implemented : MNC Holding , 3FTV (RCTI, MNCTV, GTV), MNCP"},{no:33,proj:"Odoo HR (Web Apps)",staging:"-",prod:"https://mnchodoohr.mncgroup.com",info:"HR System Web Apps"},{no:34,proj:"SOS (Sales Order System) (Web Apps)",staging:"-",prod:"-",info:"Web Apps questioner about practical policy activity in unit business"},{no:35,proj:"Visqual (Web Apps)",staging:"-",prod:"https://visqual.mncgroup.com/",info:"Project Management Tools (Internal Development)"},{no:36,proj:"PLMS(Web Apps)",staging:"https://rcplms-v2.mncgroup.com/login",prod:"http://plms.mncgroup.com/",info:"Web Apps questioner about practical policy activity in unit business"},{no:37,proj:"RCTI (Web Apps)",staging:"-",prod:"https://www.rcti.tv",info:"Web site company profile Rcti (Rajawali Citra Televisi Indonesia)"},{no:38,proj:"Transmission Monitoring Center (TMC) (Web Apps)",staging:"-",prod:"https://tmc.mncgroup.com",info:"Web App Transmission monitoring Center for Inews Technic Team"},{no:39,proj:"MNC Group-VP (Website)",staging:"-",prod:"https://www.mncgroup-vp.com",info:"Website company Video Profile about MNC Group"},{no:40,proj:"MVN (MNC Vision Networks) (Web site)",staging:"-",prod:"https://www.mncvisionnetwork.com",info:"Website company Profile about MNC Vision Network"},{no:41,proj:"MNC Pictures (Web site)",staging:"-",prod:"https://www.mncpictures.com",info:"Website company Profile about MNC Pictures"},{no:42,proj:"Star Media Nusantara (SMN) (Web site)",staging:"-",prod:"https://www.starmedianusantara.com",info:"Website company Profile about Start Media Nusantara"},{no:43,proj:"OMS Contents",staging:"oms-staging.mncgroup.com / devcontents_v2.mncgroup.com",prod:"omscontents.mncgroup.com",info:"Website application for process selling program to client."},{no:45,proj:"MNC ASIA HOLDING",staging:"-",prod:"mncasiaholding.com",info:"Website company Profile about MNC Media & Entertainment focuses on four key business pillars: FTA TV, Pay TV and ICT, iNews Media Group, Digital and Content."},{no:46,proj:"RnD",staging:"-",prod:"-",info:"-"}];var Y=A=>String(A??"-").replace(/[&<>"']/g,g=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[g]||g),$=UA,c=(A,g)=>`<tr><td>${Y(A)}</td><td>${Y(g||"-")}</td></tr>`;async function sA(A,g=new Date,C="Excel mingguan",I=null,o=[null,null],w){let D=O(o);if(!D[0]||!D[1])throw new Error("Unggah screenshot gambar 1 dan 2 terlebih dahulu.");if(!I)throw new Error("Unggah Excel pivot Odoo untuk diagram 3 terlebih dahulu.");let B=window.open("","_blank");if(!B)throw new Error("Browser memblokir tab laporan. Izinkan pop-up, lalu coba lagi.");try{D=await Promise.all(D.map(image=>image?YA(image):null));w?.(10,"Menyiapkan data laporan\u2026"),await W();let Q=g.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}),E=`<header><h1>Weekly Update ${Y(Q)}</h1><p>IT Corporate Application</p></header>`,M=kA(A),S="",F=M.map(G=>{let i=v(A).filter(U=>U.Project===G),a=[...new Set(i.map(U=>U.PIC).filter(U=>U!=="-"))].join(", ")||"-",t=Object.keys($).find(U=>U.toLowerCase()===G.toLowerCase())||Object.keys($).find(U=>U.toLowerCase().includes(G.toLowerCase())||G.toLowerCase().includes(U.toLowerCase())),l=t?$[t]??{}:{},s=l.section&&l.section!==S?`<h2>${Y(l.section).replace(/\n/g,"<br>")}</h2>`:"";return l.section&&(S=l.section),`<section class="page">${E}${s}<table class="meta"><tbody>${c("Project Name",G)}${c("PM",l.pm)}${c("SA",l.sa)}${c("Developer",l.dev)}${c("User (PIC)",l.user||a)}${c("URL Web: Staging",l.staging)}${c("URL Web: Production",l.prod)}${c("Business Owner",projectBusinessOwners(A,G))}${c("Target Live",l.targetLive)}${c("Project Priority",l.priority)}${c("Project Stage",l.stage)}</tbody></table><table><thead><tr><th>No</th><th>Task Name</th><th>Task Status</th><th>Task Type</th><th>PIC</th><th>Due Date</th><th>Actual Date</th><th>Note</th></tr></thead><tbody>${i.map((U,m)=>`<tr><td>${m+1}</td><td>${Y(U["Task Name"])}</td><td>${Y(U.Status)}</td><td>${Y(U.Type)}</td><td>${Y(U.PIC)}</td><td>${Y(U["Due Date"])}</td><td>${Y(U["Actual Date"]||U.From)}</td><td></td></tr>`).join("")}</tbody></table></section>`}).join("");w?.(40,"Tabel proyek selesai. Menyiapkan gambar dan diagram\u2026"),await W();let J=D.map((G,i)=>`<section class="page chart-page">${E}<h2>${i+1}. ${Y(x[i])}</h2><div class="image-wrap"><img src="${Y(G)}" alt="${Y(x[i])}"></div><p class="source">Source: https://helpdesk.mncgroup.com/ \xB7 Screenshot yang diunggah</p></section>`).join("")+KA(A,!0,I).slice(2).map(G=>G.map(i=>`<section class="page chart-page">${E}<h2>3. ${Y(i.title)}</h2><p>${Y(i.subtitle)}</p><p>Total records: ${i.total} \xB7 Generated: ${Y(Q)}</p><div class="report-chart">${FA(i)}</div><p class="source">Source: ${Y(I.filename)} \xB7 Count dari pivot Tasks Analysis; status dan tanggal tidak tersedia di pivot</p></section>`).join("")).join(""),R=`<section class="page">${E}<h3>Release Period 1 Jan \u2013 31 July 2026:</h3><table><thead><tr><th>No</th><th>Website / Web Apps</th><th>Details</th></tr></thead><tbody><tr><td>1</td><td>OMS Contents</td><td>Order management system</td></tr><tr><td>2</td><td>MNC ASIA HOLDING</td><td>Company Profile</td></tr><tr><td>3</td><td>IMS</td><td>Inventory management system</td></tr><tr><td>4</td><td>RnD</td><td>Dashboard</td></tr></tbody></table><h3>Ready to Release Period 1 Jan \u2013 30 July 2026:</h3><table><thead><tr><th>No</th><th>Website / Web Apps</th><th>Details</th></tr></thead><tbody><tr><td>1</td><td>Talent Casting Revamp</td><td></td></tr></tbody></table></section>`,k=Array.from({length:Math.ceil(f.length/12)},(G,i)=>`<section class="page">${E}${i===0?"<h2>Wiki</h2>":""}<table><thead><tr><th>No</th><th>Project Name</th><th>URL STAGING</th><th>URL PROD</th><th>Project Info</th></tr></thead><tbody>${f.slice(i*12,(i+1)*12).map(a=>`<tr><td>${Y(a.no)}</td><td>${Y(a.proj)}</td><td>${Y(a.staging)}</td><td>${Y(a.prod)}</td><td>${Y(a.info)}</td></tr>`).join("")}</tbody></table></section>`).join("");B.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Weekly Update ${Y(Q)}</title><style>:root{--report-paper:#fff;--report-ink:#172126;--report-muted:#57636c;--report-grid:#dbe1e5;--report-surround:#525659;--report-toolbar:#172126;--report-on-series:#fff;--report-series-0:#287bbc;--report-series-1:#cf554d;--report-series-2:#18856a;--report-series-3:#9a7526;--report-series-4:#7756a1;--report-series-5:#377a83;--report-series-6:#ba5679;--report-series-7:#59636d;--report-shadow:0 2px 14px #2226}
     *{box-sizing:border-box}body{margin:0;background:var(--report-surround);color:var(--report-ink);font:13px Arial,sans-serif}.toolbar{position:sticky;top:0;background:var(--report-toolbar);color:var(--report-paper);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;z-index:5}.toolbar button{background:var(--report-series-0);color:var(--report-paper);border:0;border-radius:5px;padding:9px 18px;cursor:pointer;font-weight:700}.page{background:var(--report-paper);width:297mm;min-height:210mm;margin:18px auto;padding:15mm 18mm;box-shadow:var(--report-shadow);break-after:page;overflow-wrap:anywhere}header{margin-bottom:24px}h1{font-size:24px;margin:0 0 3px}header p{margin:0;color:var(--report-muted)}h2{font-size:19px;margin:18px 0 12px}h3{font-size:16px;margin:18px 0}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid var(--report-ink);padding:6px;text-align:left;vertical-align:top}th{font-weight:700}.meta{width:60%;margin-bottom:20px}.meta td:first-child{width:150px}.image-wrap{text-align:center;height:450px;display:flex;align-items:center;justify-content:center}.image-wrap img{max-width:85%;max-height:100%;object-fit:contain}.source{text-align:center;font-size:12px}.source a{color:var(--report-series-0)}@media print{.toolbar{display:none}.page{width:100%;margin:0;box-shadow:none;break-after:page}@page{size:A4 landscape;margin:0}}@media(max-width:1100px){.page{transform-origin:top left;max-width:100%;min-height:initial;overflow:auto}}
     :root{--report-odoo-bar:#4ba3ed}.report-chart svg{width:100%;height:auto;max-height:140mm}.project-report-chart{width:75%;margin:18px auto 0}.project-report-chart svg{width:100%;max-height:155px}.chart-page .report-chart{margin-top:12px}.chart-page header{margin-bottom:12px;text-align:center}.chart-page h2{margin:10px 0;text-align:center}.chart-page p{text-align:center;margin:6px 0}.image-wrap{width:450px;max-width:100%;height:auto;aspect-ratio:1;margin:0 auto}.image-wrap img{width:100%;height:100%;object-fit:contain;max-width:100%;max-height:100%}.page{print-color-adjust:exact;-webkit-print-color-adjust:exact}table tr{break-inside:avoid}.page:last-child{break-after:auto}
   </style></head><body><div class="toolbar"><strong>Weekly Update ${Y(Q)} \u2014 IT Corporate Application</strong><button onclick="window.print()">Print / Save as PDF</button></div>${F}${J}${R}${k}</body></html>`),B.document.close(),w?.(85,"Memuat gambar lampiran\u2026"),await W(),await Promise.all(Array.from(B.document.images).map(G=>G.decode())),await B.document.fonts.ready,w?.(100,"Laporan terbuka di tab baru. Siap Print / Save as PDF.")}catch(Q){throw B.close(),Q}}function N(A,g,C,I=0,o=C){let w=g,D=-1,B=C,Q=-1;for(let E=I;E<o;E++)for(let M=0;M<g;M++){let S=(E*g+M)*4;(A[S+3]??0)>32&&Math.min(A[S]??255,A[S+1]??255,A[S+2]??255)<225&&(w=Math.min(w,M),D=Math.max(D,M),B=Math.min(B,E),Q=Math.max(Q,E))}return D<w?null:{left:w,top:B,width:D-w+1,height:Q-B+1}}function inkBounds(pixels, width, height, from = 0, to = height) {
@@ -279,8 +279,8 @@ const YA=fitReportImage;
 window.pmoExport={generateWeeklyPpt:GA,openWeeklyReport:sA,fitReportImage:YA,groupProjectTasks:n,projectRowSpans:L,exportFile:JA,safeCell:P};})();
 
 /* ============================================================
-   PMO Weekly Dashboard — versi tiga file (index.html + style.css + app.js)
-   Data tim tersimpan di Lovable Cloud dan dibagikan ke semua anggota.
+   PMO Weekly Dashboard: versi tiga file (index.html + style.css + app.js)
+   Data tim tersimpan di folder uploads/ di repo GitHub dan dibagikan ke semua anggota.
    ============================================================ */
 'use strict';
 
@@ -28117,7 +28117,7 @@ window.pmoExport={generateWeeklyPpt:GA,openWeeklyReport:sA,fitReportImage:YA,gro
         const meta = key ? presets[key] ?? {} : {};
         const section = meta.section && meta.section !== previousSection ? `<h2>${esc2(meta.section).replace(/\n/g, "<br>")}</h2>` : "";
         if (meta.section) previousSection = meta.section;
-        return `<section class="page">${header}${section}<table class="meta"><tbody>${metaRow("Project Name", project)}${metaRow("PM", meta.pm)}${metaRow("SA", meta.sa)}${metaRow("Developer", meta.dev)}${metaRow("User (PIC)", meta.user || pics)}${metaRow("URL Web \u2014 Staging", meta.staging)}${metaRow("URL Web \u2014 Production", meta.prod)}${metaRow("Business Owner", projectBusinessOwners(tasks, project))}${metaRow("Target Live", meta.targetLive)}${metaRow("Project Priority", meta.priority)}${metaRow("Project Stage", meta.stage)}</tbody></table><table class="task-table"><colgroup><col style="width:5%"><col style="width:30%"><col style="width:11%"><col style="width:10%"><col style="width:13%"><col style="width:11%"><col style="width:11%"><col style="width:9%"></colgroup><thead><tr><th>No</th><th>Task Name</th><th>Task Status</th><th>Task Type</th><th>PIC</th><th>Due Date</th><th>Actual Date</th><th>Note</th></tr></thead><tbody>${list.map((t, i) => `<tr><td>${i + 1}</td><td>${esc2(t["Task Name"])}</td><td>${esc2(t.Status)}</td><td>${esc2(t.Type)}</td><td>${esc2(t.PIC)}</td><td>${esc2(t["Due Date"])}</td><td>${esc2(t["Actual Date"] || t.From)}</td><td></td></tr>`).join("")}</tbody></table></section>`;
+        return `<section class="page">${header}${section}<table class="meta"><tbody>${metaRow("Project Name", project)}${metaRow("PM", meta.pm)}${metaRow("SA", meta.sa)}${metaRow("Developer", meta.dev)}${metaRow("User (PIC)", meta.user || pics)}${metaRow("URL Web: Staging", meta.staging)}${metaRow("URL Web: Production", meta.prod)}${metaRow("Business Owner", projectBusinessOwners(tasks, project))}${metaRow("Target Live", meta.targetLive)}${metaRow("Project Priority", meta.priority)}${metaRow("Project Stage", meta.stage)}</tbody></table><table class="task-table"><colgroup><col style="width:5%"><col style="width:30%"><col style="width:11%"><col style="width:10%"><col style="width:13%"><col style="width:11%"><col style="width:11%"><col style="width:9%"></colgroup><thead><tr><th>No</th><th>Task Name</th><th>Task Status</th><th>Task Type</th><th>PIC</th><th>Due Date</th><th>Actual Date</th><th>Note</th></tr></thead><tbody>${list.map((t, i) => `<tr><td>${i + 1}</td><td>${esc2(t["Task Name"])}</td><td>${esc2(t.Status)}</td><td>${esc2(t.Type)}</td><td>${esc2(t.PIC)}</td><td>${esc2(t["Due Date"])}</td><td>${esc2(t["Actual Date"] || t.From)}</td><td></td></tr>`).join("")}</tbody></table></section>`;
       }).join("");
       onProgress?.(40, "Tabel proyek selesai. Menyiapkan gambar dan diagram\u2026");
       await paintReportProgress();
@@ -28383,38 +28383,44 @@ window.pmoLocalStore = (() => {
 })();
 ;
 /* Shared GitHub files; privileged credentials never enter this package. */
+/* Data dan auth tanpa Lovable. Arsip dibaca dari uploads/manifest.json
+   dan uploads/<id>/data.json di origin yang sama; login memakai
+   Supabase Auth; upload dan hapus arsip memakai Cloudflare Worker.
+   Isi SUPABASE_URL, SUPABASE_ANON_KEY dan WORKER_URL di config.js
+   sebelum dipakai di produksi. Nama store dipertahankan karena data
+   tetap tersimpan di GitHub. */
 window.pmoGithubStore = (() => {
-  const endpoint = location.hostname === 'localhost' && location.port === '8080'
-    ? '/api/public/github-uploads'
-    : 'https://task-trail-weekly.lovable.app/api/public/github-uploads';
+  const cfg = window.PMO_CONFIG || {};
+  const OWNER_EMAIL = (cfg.OWNER_EMAIL || 'yussacks@gmail.com').toLowerCase();
+  const WORKER_URL = (cfg.WORKER_URL || '').replace(/\/$/, '');
+  const supabaseConfigured = Boolean(cfg.SUPABASE_URL && !cfg.SUPABASE_URL.includes('PLACEHOLDER') && cfg.SUPABASE_ANON_KEY && !cfg.SUPABASE_ANON_KEY.includes('PLACEHOLDER'));
+  let supabase = null;
+  if (supabaseConfigured && window.supabase) supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
   let session = null;
   let currentId = '';
-  let currentSha = '';
   let latestId = '';
-  async function request(method = 'GET', body, id) {
-    if (session && session.expiresAt * 1000 < Date.now() + 60000 && body?.action !== 'refresh') {
-      session = await request('POST', { action: 'refresh', refreshToken: session.refreshToken });
-    }
-    const response = await fetch(endpoint + (id ? '?id=' + encodeURIComponent(id) : ''), {
-      method, headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(session ? { Authorization: 'Bearer ' + session.token } : {}) },
-      body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(90000), credentials: 'omit',
-    });
-    let result;
-    try { result = await response.json(); } catch { throw new Error('Layanan arsip GitHub belum aktif. Website tetap dapat dibaca setelah layanan diterbitkan.'); }
-    if (!response.ok) { if (response.status === 401 || response.status === 403) session = null; throw new Error(result.error || 'Permintaan gagal (' + response.status + ').'); }
-    return result;
+  let manifestCache = null;
+  async function fetchManifest() {
+    if (manifestCache) return manifestCache;
+    const response = await fetch('uploads/manifest.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Daftar arsip tidak dapat dimuat.');
+    const data = await response.json();
+    manifestCache = (Array.isArray(data.archives) ? data.archives : []).slice().sort((a, b) => String(b.uploadedAt || '').localeCompare(String(a.uploadedAt || '')));
+    latestId = manifestCache[0]?.id || '';
+    return manifestCache;
   }
   async function archives() {
-    const result = await request();
-    latestId = result.archives[0]?.id || '';
-    return result.archives.map(a => ({ ...a, updatedAt: a.uploadedAt }));
+    const rows = await fetchManifest();
+    return rows.map(a => ({ ...a, updatedAt: a.uploadedAt }));
   }
   async function read(id) {
-    if (!id) { await archives(); id = latestId; }
+    if (!id) { await fetchManifest(); id = latestId; }
     if (!id) return null;
-    const result = await request('GET', undefined, id);
-    currentId = result.id; currentSha = result.sha;
-    return result;
+    const response = await fetch('uploads/' + encodeURIComponent(id) + '/data.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Arsip tidak ditemukan.');
+    const data = await response.json();
+    currentId = id;
+    return data;
   }
   async function fileBase64(file) {
     if (!file || file.size > 5 * 1024 * 1024) throw new Error('Ukuran file maksimal 5 MB.');
@@ -28422,26 +28428,55 @@ window.pmoGithubStore = (() => {
     let text = ''; for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
     return btoa(text);
   }
+  async function workerRequest(path, body) {
+    if (!WORKER_URL) throw new Error('Worker belum dikonfigurasi. Isi WORKER_URL di config.js.');
+    if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
+    const response = await fetch(WORKER_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(body), signal: AbortSignal.timeout(90000) });
+    let result;
+    try { result = await response.json(); } catch { throw new Error('Worker tidak menjawab dengan benar.'); }
+    if (!response.ok) { if (response.status === 401 || response.status === 403) session = null; throw new Error(result.error || ('Worker gagal (' + response.status + ').')); }
+    return result;
+  }
   async function save(fields, file, kind) {
     if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
-    const result = await request('POST', { kind, filename: file.name, content: await fileBase64(file), data: fields, ...(kind === 'weekly' || (kind==='pivot'&&!currentId) ? {} : { id: currentId, expectedSha: currentSha }) });
-    currentId = result.id; currentSha = result.sha;
+    const result = await workerRequest('/upload', { kind, filename: file.name, content: await fileBase64(file), data: fields, ...(kind === 'weekly' || (kind === 'pivot' && !currentId) ? {} : { id: currentId }) });
+    currentId = result.id || currentId;
+    manifestCache = null;
     await archives();
     return result;
   }
   async function deleteArchives(ids) {
     if (!session) throw new Error('Hanya admin yang dapat menghapus arsip.');
-    let count = 0;
-    for (const id of ids) {
-      const data = await request('GET', undefined, id);
-      await request('DELETE', { id, expectedSha: data.sha }); count++;
-    }
-    return count;
+    const result = await workerRequest('/archive', { action: 'delete', ids });
+    manifestCache = null;
+    await archives();
+    return result.count || 0;
   }
-  async function login(email, password) { session = await request('POST', { action: 'login', email, password }); }
-  async function logout() { session = null; }
-  async function recoverPassword() { return request('POST', { action: 'recover' }); }
-  return { read, archives, save, deleteArchives, login, logout, recoverPassword, manageUsers:body=>request('POST',body), isOwner:()=>Boolean(session?.owner), isAdmin: () => Boolean(session), latestId: () => latestId };
+  async function login(email, password) {
+    if (!supabaseConfigured) throw new Error('Supabase belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di config.js.');
+    if (!supabase) throw new Error('Pustaka Supabase tidak dapat dimuat. Periksa koneksi internet.');
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw new Error(error.message || 'Login gagal.');
+    session = data.session;
+  }
+  async function logout() {
+    if (supabase) { try { await supabase.auth.signOut(); } catch (e) { /* abaikan */ } }
+    session = null;
+  }
+  async function recoverPassword(email) {
+    if (!supabaseConfigured) throw new Error('Supabase belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di config.js.');
+    if (!supabase) throw new Error('Pustaka Supabase tidak dapat dimuat. Periksa koneksi internet.');
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    if (error) throw new Error(error.message || 'Tautan reset belum dapat dikirim.');
+    return { message: 'Tautan reset sudah dikirim ke ' + email + '.' };
+  }
+  async function initAuth() {
+    if (!supabase) return;
+    const { data } = await supabase.auth.getSession();
+    session = data.session || null;
+    supabase.auth.onAuthStateChange((_event, next) => { session = next; });
+  }
+  return { read, archives, save, deleteArchives, login, logout, recoverPassword, initAuth, isOwner: () => (session?.user?.email || '').toLowerCase() === OWNER_EMAIL, isAdmin: () => Boolean(session), latestId: () => latestId };
 })();
 ;
 /* ---------- Data proyek & wiki (untuk laporan PDF) ---------- */
@@ -28707,64 +28742,12 @@ const saveScreenshots = (screenshots, file, index) => saveLocal({screenshots}, f
 function renderStorage() {
   const owner = window.pmoGithubStore.isOwner();
   const admin = window.pmoGithubStore.isAdmin();
-  $('storage-status').textContent = 'Folder GitHub · '+(owner?'Owner':admin?'Admin':'Viewer');
+  const badge = $('storage-status');
+  if (owner || admin) { badge.hidden = false; badge.textContent = 'Folder GitHub · ' + (owner ? 'Owner' : 'Admin'); }
+  else badge.hidden = true;
   $('btn-admin').textContent = admin ? 'Keluar Admin' : 'Masuk Admin';
   $('manage-archives').hidden = !admin;
-  $('manage-users').hidden = !owner;
   $('file-list').innerHTML=Object.values(state.files||{}).map(file=>`<a class="btn btn-secondary btn-sm" href="https://github.com/vlopygopy/DashboardPMO/blob/main/${encodeURI(file.path)}" target="_blank" rel="noopener noreferrer">${escHtml(file.name)} ↗</a>`).join('');
-}
-
-/* ---------- Kelola Pengguna, pratinjau lokal saja ---------- */
-/* TODO (backend): wiring asli butuh kontrak API manajemen pengguna dari
-   backend Lovable (buat pengguna, ubah role, reset password, nonaktifkan).
-   Kontrak itu belum diketahui, jadi kode demo di bawah ini sengaja TIDAK
-   memanggil window.pmoGithubStore.manageUsers() dengan aksi tebakan.
-   Semua perubahan di sini hanya tersimpan di localStorage browser ini. */
-const DEMO_USERS_KEY = 'pmo-demo-users-v1';
-const DEMO_OWNER_EMAIL = 'yussacks@gmail.com';
-function demoUsersSeed() {
-  return [{ name: 'Owner PMO', email: DEMO_OWNER_EMAIL, role: 'Owner', active: true, password: '' }];
-}
-function demoUsersLoad() {
-  try {
-    const raw = localStorage.getItem(DEMO_USERS_KEY);
-    const list = raw ? JSON.parse(raw) : null;
-    if (Array.isArray(list) && list.some(u => u && typeof u.email === 'string' && u.email.toLowerCase() === DEMO_OWNER_EMAIL)) return list;
-  } catch (e) { /* localStorage tidak tersedia atau rusak, pakai seed */ }
-  const seeded = demoUsersSeed();
-  try { localStorage.setItem(DEMO_USERS_KEY, JSON.stringify(seeded)); } catch (e) { /* abaikan */ }
-  return seeded;
-}
-function demoUsersSave(list) {
-  try { localStorage.setItem(DEMO_USERS_KEY, JSON.stringify(list)); } catch (e) { /* abaikan */ }
-}
-function demoTempPassword() {
-  const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  const bytes = new Uint8Array(10);
-  (window.crypto || {}).getRandomValues ? window.crypto.getRandomValues(bytes) : bytes.forEach((_, i) => { bytes[i] = Math.floor(Math.random() * chars.length); });
-  return Array.from(bytes, b => chars[b % chars.length]).join('');
-}
-function renderUsers() {
-  const users = demoUsersLoad();
-  const box = $('users-list');
-  if (!users.length) { box.innerHTML = '<p class="muted">Belum ada pengguna demo.</p>'; return; }
-  box.innerHTML = users.map(u => {
-    const isOwner = u.email.toLowerCase() === DEMO_OWNER_EMAIL;
-    const status = u.active ? '' : ' · Nonaktif';
-    const roleBtn = isOwner ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-action="role" data-email="${escHtml(u.email)}">Jadikan ${u.role === 'Admin' ? 'Viewer' : 'Admin'}</button>`;
-    const toggleBtn = isOwner ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-action="toggle" data-email="${escHtml(u.email)}">${u.active ? 'Nonaktifkan' : 'Aktifkan'}</button>`;
-    const resetBtn = isOwner ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-action="reset" data-email="${escHtml(u.email)}">Reset Password</button>`;
-    const removeBtn = isOwner ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-action="remove" data-email="${escHtml(u.email)}">Hapus</button>`;
-    return `<div class="user-row"><span class="user-id"><strong>${escHtml(u.name)}</strong><small>${escHtml(u.email)} · ${escHtml(u.role)}${status}</small></span>${roleBtn}${resetBtn}${toggleBtn}${removeBtn}</div>`;
-  }).join('');
-}
-function openUsersDialog() {
-  if (!window.pmoGithubStore.isOwner()) return;
-  $('user-message').textContent = '';
-  $('user-temp').hidden = true;
-  $('user-temp').textContent = '';
-  renderUsers();
-  $('users-dialog').showModal();
 }
 
 /* ---------- Laporan PDF ---------- */
@@ -29029,8 +29012,8 @@ function renderAll() {
   const ordered = orderedTasks();
   $('data-badge').textContent = `Data: ${state.filename || 'Belum ada file'}`;
   $('data-badge').title = state.filename || 'Belum ada file';
-  $('owner-badge').textContent = `Last update: ${state.owner || '—'}`;
-  $('owner-badge').title = `Last update: ${state.owner || '—'}`;
+  $('owner-badge').textContent = `Last update: ${state.owner || 'Belum ada update'}`;
+  $('owner-badge').title = `Last update: ${state.owner || 'Belum ada update'}`;
   pptReady = null;
   $('btn-ppt').textContent = 'Export PPT';
   renderKpis(filtered);
@@ -29232,7 +29215,7 @@ $('admin-forgot').onclick=async()=>{
   if(!email){$('admin-error').textContent='Isi email dulu untuk reset password.';$('admin-email').focus();return;}
   const button=$('admin-forgot');button.disabled=true;$('admin-submit').disabled=true;
   $('admin-error').textContent='Mengirim tautan reset…';
-  try{const result=await window.pmoGithubStore.recoverPassword();$('admin-error').textContent=(result && result.message) ? result.message : 'Tautan reset sudah dikirim. Cek inbox email admin.';}
+  try{const result=await window.pmoGithubStore.recoverPassword(email);$('admin-error').textContent=(result && result.message) ? result.message : 'Tautan reset sudah dikirim ke ' + email + '.';}
   catch(error){$('admin-error').textContent=error.message || 'Tautan belum dapat dikirim. Coba lagi nanti.';}
   finally{button.disabled=false;$('admin-submit').disabled=false;}
 };
@@ -29248,111 +29231,20 @@ $('password-toggle').onclick=()=>{
   btn.innerHTML=show?EYE_OFF_SVG:EYE_SVG;
   input.focus();
 };
-$('manage-users').onclick=()=>{openUsersDialog();};
-$('users-close').onclick=()=>{$('users-dialog').close();$('user-temp').hidden=true;$('user-temp').textContent='';};
-$('user-form').onsubmit=e=>{
-  e.preventDefault();
-  if(!window.pmoGithubStore.isOwner())return;
-  const name=$('user-name').value.trim();
-  const email=$('user-email').value.trim().toLowerCase();
-  const role=$('user-role').value;
-  const password=$('user-password').value;
-  const msg=$('user-message');
-  $('user-temp').hidden=true;$('user-temp').textContent='';
-  if(!name || !email || password.length < 8){msg.textContent='Lengkapi nama, email, dan kata sandi minimal 8 karakter.';return;}
-  const users=demoUsersLoad();
-  if(users.some(u=>u.email.toLowerCase()===email)){msg.textContent='Email itu sudah terdaftar sebagai pengguna demo.';return;}
-  users.push({name,email,role,active:true,password});
-  demoUsersSave(users);
-  $('user-form').reset();
-  msg.textContent='Pengguna demo '+name+' ('+role+') ditambahkan.';
-  renderUsers();
-};
-$('users-list').onclick=e=>{
-  const btn=e.target.closest('button[data-action]');
-  if(!btn || !window.pmoGithubStore.isOwner())return;
-  const email=btn.dataset.email;
-  const action=btn.dataset.action;
-  const users=demoUsersLoad();
-  const user=users.find(u=>u.email===email);
-  if(!user || user.email.toLowerCase()===DEMO_OWNER_EMAIL)return;
-  const msg=$('user-message');
-  $('user-temp').hidden=true;$('user-temp').textContent='';
-  if(action==='role'){user.role=user.role==='Admin'?'Viewer':'Admin';msg.textContent='Role '+user.name+' diubah menjadi '+user.role+'.';}
-  else if(action==='toggle'){user.active=!user.active;msg.textContent=user.name+(user.active?' diaktifkan kembali.':' dinonaktifkan.');}
-  else if(action==='reset'){const temp=demoTempPassword();user.password=temp;const tempBox=$('user-temp');tempBox.textContent='Kata sandi sementara untuk '+user.email+': '+temp+'. Simpan sekarang, kata sandi ini tidak ditampilkan lagi.';tempBox.hidden=false;msg.textContent='Kata sandi sementara dibuat untuk '+user.name+'.';}
-  else if(action==='remove'){if(!confirm('Hapus pengguna demo '+user.name+' ('+user.email+')?'))return;const index=users.indexOf(user);users.splice(index,1);msg.textContent='Pengguna demo '+user.name+' dihapus.';}
-  else return;
-  demoUsersSave(users);
-  renderUsers();
-};
 $('admin-form').onsubmit=async e=>{
  e.preventDefault();$('admin-submit').disabled=true;$('admin-error').textContent='';
- try{await window.pmoGithubStore.login($('admin-email').value,$('admin-password').value);$('admin-password').value='';$('admin-dialog').close();renderAll();notify('Berhasil masuk sebagai admin');}
+ try{await window.pmoGithubStore.login($('admin-email').value,$('admin-password').value);$('admin-password').value='';$('admin-dialog').close();renderAll();notify(window.pmoGithubStore.isOwner() ? 'Berhasil masuk sebagai Owner' : 'Berhasil masuk sebagai Admin');}
  catch(error){$('admin-password').value='';$('admin-error').textContent=error.message;}
  finally{$('admin-submit').disabled=false;}
 };
 bindEvents();
 renderAll();
 load();
+window.pmoGithubStore.initAuth().then(()=>{renderAll();}).catch(()=>{});
 
 
 ;
-/* Hosted assistant; no credentials or persistent chat history in the static package. */
-(()=>{
- const host=location.hostname==='localhost'&&location.port==='8080'?location.origin:'https://task-trail-weekly.lovable.app';
- const button=document.createElement('button');button.type='button';button.className='btn btn-primary';button.setAttribute('aria-label','Buka Asisten PMO');button.title='Asisten PMO';button.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M9 13v2M15 13v2"/></svg>';
- Object.assign(button.style,{position:'fixed',right:'22px',bottom:'22px',width:'56px',height:'56px',padding:'0',borderRadius:'50%',zIndex:'70',touchAction:'none',fontSize:'24px',fontWeight:'700'});
- const frame=document.createElement('iframe');frame.className='assistant-frame';frame.title='Asisten PMO';frame.src=host+'/assistant/current';frame.hidden=true;
- Object.assign(frame.style,{position:'fixed',right:'12px',bottom:'88px',width:'min(420px, calc(100vw - 24px))',height:'min(660px, calc(100dvh - 108px))',border:'1px solid var(--border)',borderRadius:'24px',zIndex:'69',background:'var(--background)'});
- document.body.append(button,frame);
- let closeAnimation=null;
- function closeChat(){
-   if(frame.hidden||closeAnimation)return;
-   const visual=getComputedStyle(frame),start={transform:visual.transform,opacity:visual.opacity};
-   if(matchMedia('(prefers-reduced-motion: reduce)').matches){button.dataset.chatOpen='false';frame.hidden=true;button.focus({preventScroll:true});return;}
-   frame.dataset.closing='true';frame.inert=true;frame.style.transformOrigin='bottom right';
-   const animation=frame.animate([
-     start,
-     {transform:'translateY(18px) scale(.96)',opacity:0}
-   ],{duration:matchMedia('(max-width:640px)').matches?780:680,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
-   closeAnimation=animation;
-   animation.finished.then(()=>{if(closeAnimation!==animation)return;frame.hidden=true;button.dataset.chatOpen='false';frame.dataset.closing='false';closeAnimation=null;animation.cancel();button.focus({preventScroll:true})}).catch(()=>{});
- }
- function context(){return window.pmoAssistant.assistantContext(filteredTasks(),state.tasks,{filename:state.filename,filters:state.filters,search:state.search,odoo:state.pivot?{total:state.pivot.total,rows:state.pivot.rows}:null,screenshots:state.screenshots.map(Boolean)});}
- function send(){frame.contentWindow?.postMessage({type:'pmo-assistant-context',context:context()},host);}
- const completed=new Map();
- async function run(action){
-   if(action.operation==='read')return {ok:true,message:'Data tampilan terkini dibaca.',context:context()};
-   if(action.operation==='filter'||action.operation==='reset'){
-     const filters=action.operation==='reset'?window.pmoAssistant.emptyAssistantFilters():{...state.filters};
-     if(action.operation==='filter'&&action.field)filters[action.field]=window.pmoAssistant.resolveAssistantFilter(action,state.tasks);
-     state.filters=filters;state.search=action.operation==='reset'?'':action.query??state.search;$('task-search').value=state.search;state.page=1;renderAll();send();
-     return {ok:true,message:`Filter diterapkan: ${filteredTasks().length} task.`,context:context()};
-   }
-   if(!action.format)return {ok:false,message:'Pilih PDF, PPT atau Excel.'};
-   if($('export-dialog').open&&$('export-meter').value<100)return {ok:false,message:'Laporan masih diproses.'};
-   if(action.format==='Excel'){
-     if(!orderedTasks().length)return {ok:false,message:'Tidak ada task untuk Export Excel.'};
-     exportFile(orderedTasks(),'xlsx');return {ok:true,message:'Export Excel dijalankan; periksa unduhan browser.'};
-   }
-   closeChat();
-   const dialog=document.createElement('dialog');dialog.className='admin-dialog';
-   const title=document.createElement('h2');title.textContent='Export '+action.format;
-   const next=document.createElement('button');next.className='btn btn-primary';next.textContent='Lanjutkan Export';
-   const cancel=document.createElement('button');cancel.className='btn btn-secondary';cancel.textContent='Batal';
-   next.onclick=()=>{dialog.close();dialog.remove();void(action.format==='PDF'?exportPdf():exportPpt());};
-   cancel.onclick=()=>{dialog.close();dialog.remove();};dialog.append(title,next,cancel);document.body.append(dialog);dialog.showModal();
-   return {ok:true,message:`Export ${action.format} menunggu tombol Lanjutkan Export pada dashboard. PPT memerlukan Unduh PPT setelah file siap.`};
- }
- let drag=null,ignoreClick=false;
- button.onpointerdown=e=>{const rect=button.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,left:rect.left,top:rect.top,moved:false};button.setPointerCapture(e.pointerId);};
- button.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;if(drag.moved)Object.assign(button.style,{left:Math.max(8,Math.min(innerWidth-64,drag.left+dx))+'px',top:Math.max(8,Math.min(innerHeight-64,drag.top+dy))+'px',right:'auto',bottom:'auto'});};
- button.onpointerup=()=>{ignoreClick=Boolean(drag?.moved);drag=null;};
- button.onclick=()=>{if(!ignoreClick){closeAnimation?.cancel();closeAnimation=null;frame.dataset.closing='false';frame.inert=false;frame.hidden=false;button.dataset.chatOpen='true';send();}ignoreClick=false;};
- window.addEventListener('message',e=>{if(e.origin!==host||e.source!==frame.contentWindow)return;if(e.data?.type==='pmo-assistant-ready')send();if(e.data?.type==='pmo-assistant-close')closeChat();if(e.data?.type==='pmo-assistant-action'&&typeof e.data.id==='string'){const parsed=window.pmoAssistant.assistantActionSchema.safeParse(e.data.action);if(!parsed.success)return;let result=completed.get(e.data.id);if(!result){result=run(parsed.data).catch(error=>({ok:false,message:error.message}));completed.set(e.data.id,result);}void result.then(value=>frame.contentWindow?.postMessage({type:'pmo-assistant-result',id:e.data.id,result:value},host));}});
- const observer=new MutationObserver(()=>send());observer.observe($('kpi-tasks-value'),{childList:true});
-})();
+/* Asisten Lovable dihapus: dashboard ini tidak lagi memakai Lovable. */
 ;
 (()=>{
  const logo=document.querySelector('.brand-logo');
@@ -29361,10 +29253,10 @@ load();
  logo.replaceWith(trigger);trigger.append(logo);const chev=document.createElement('span');chev.className='mnc-menu-chevron';chev.setAttribute('aria-hidden','true');chev.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';trigger.append(chev);
  const backdrop=document.createElement('div');backdrop.className='mnc-menu-backdrop';backdrop.hidden=true;
  const menu=document.createElement('div');menu.className='mnc-menu-content';menu.role='menu';menu.setAttribute('aria-label','Navigasi MNC');menu.tabIndex=-1;menu.id='mnc-navigation';menu.hidden=true;trigger.setAttribute('aria-controls',menu.id);
- const base=location.hostname==='localhost'&&location.port==='8080'?'':'https://task-trail-weekly.lovable.app';
+ const base='https://github.com/vlopygopy/DashboardPMO';
  const icons=['<path d="M3 7V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 10h18"/>','<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/><path d="M16 3a4 4 0 0 1 0 8"/>'];
  const svg=paths=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
- [['Folder GitHub','/github-files'],['Dashboard Admin','/admin']].forEach(([label,path],i)=>{const link=document.createElement('a');link.className='mnc-menu-option';link.role='menuitem';link.href=base+path;link.target='_blank';link.rel='noopener';link.innerHTML=`<span class="mnc-menu-icon">${svg(icons[i])}</span><span>${label}</span>${svg('<path d="M7 17 17 7M7 7h10v10"/>')}`;link.lastElementChild.classList.add('mnc-menu-arrow');link.onclick=()=>close();menu.append(link)});
+ [['Folder GitHub','/tree/main/uploads'],['Repo GitHub','']].forEach(([label,path],i)=>{const link=document.createElement('a');link.className='mnc-menu-option';link.role='menuitem';link.href=base+path;link.target='_blank';link.rel='noopener';link.innerHTML=`<span class="mnc-menu-icon">${svg(icons[i])}</span><span>${label}</span>${svg('<path d="M7 17 17 7M7 7h10v10"/>')}`;link.lastElementChild.classList.add('mnc-menu-arrow');link.onclick=()=>close();menu.append(link)});
  document.body.append(backdrop,menu);
  const items=()=>Array.from(menu.querySelectorAll('a'));
  function position(){const rect=trigger.getBoundingClientRect();menu.style.left=Math.max(20,Math.min(rect.left,innerWidth-292))+'px';menu.style.top=rect.bottom+16+'px'}
