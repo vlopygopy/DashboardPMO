@@ -1,4 +1,4 @@
-/* PMO Weekly Dashboard — tema gelap, tanpa framework CSS */
+/* PMO Weekly Dashboard: tema gelap, tanpa framework CSS */
 :root {
   color-scheme: dark;
   --background: oklch(0.27232 0.00794 264.435);
@@ -276,35 +276,135 @@ table.task-table td.business-owner-cell{min-width:144px;max-width:240px;overflow
   --navigation-glass-shadow: 0 16px 44px color-mix(in oklab, var(--background) 44%, transparent), inset 1px 1px 0 var(--navigation-glass-shine), inset -1px -1px 0 var(--navigation-glass-icon);
 }
 .topbar:has(.mnc-menu-trigger[data-state="open"]),.topbar:has(.mnc-menu-trigger[data-closing="true"]),body.mnc-navigation-open .topbar,body.mnc-navigation-closing .topbar { z-index:auto; }
-.mnc-menu-trigger,.dashboard .mnc-menu-trigger { position:relative; width:44px; height:44px; min-width:44px; padding:0; border:0; border-radius:8px; background:transparent; flex:none; }
+.mnc-menu-trigger,.dashboard .mnc-menu-trigger { position:relative; display:flex; align-items:center; gap:2px; width:auto; min-width:44px; padding:0 2px 0 0; border:0; border-radius:8px; background:transparent; flex:none; }
 .mnc-menu-trigger:hover { background:transparent; }
 .mnc-menu-trigger:focus-visible { outline:2px solid var(--primary); outline-offset:5px; }
 .mnc-menu-trigger[data-state="open"],.mnc-menu-trigger[aria-expanded="true"],.mnc-menu-trigger[data-closing="true"] { z-index:92; pointer-events:auto; }
-.mnc-menu-trigger img { transform:rotate(0deg); transition:transform 1.05s cubic-bezier(.4,0,.2,1); }
-.mnc-menu-trigger[data-state="open"] img,.mnc-menu-trigger[aria-expanded="true"] img { transform:rotate(360deg); }
-.mnc-menu-trigger[data-closing="true"] img { transform:rotate(0deg); }
-.mnc-menu-backdrop { position:fixed; inset:0; z-index:90; pointer-events:auto; background:var(--navigation-dim); animation:mnc-dim-in .55s ease-out; }
-.mnc-menu-backdrop[data-state="closed"] { pointer-events:none; animation:mnc-dim-out .9s cubic-bezier(.4,0,.2,1) both; }
-.mnc-menu-content { position:fixed; z-index:93; width:72px; min-width:72px; max-width:calc(100vw - 40px); padding:8px; border:1px solid var(--navigation-glass-edge); border-radius:36px; background:var(--navigation-glass); backdrop-filter:blur(18px) saturate(160%); color:var(--foreground); box-shadow:var(--navigation-glass-shadow); transform-origin:top left; overflow:hidden; transition:width .8s cubic-bezier(.22,1,.36,1),border-radius .8s ease; }
-.mnc-menu-content:is(:hover,:has(:focus-visible)),.mnc-menu-content[data-expanded="true"] { width:272px; border-radius:28px; }
-.mnc-menu-content[data-state="open"] { animation:mnc-menu-in .8s cubic-bezier(.22,1,.36,1) both; }
+/* Logo stays static: no spin. The chevron is the open/closed signal. */
+.mnc-menu-trigger img { transform:none; transition:none; }
+.mnc-menu-chevron { display:grid; place-items:center; width:16px; height:16px; flex:none; color:var(--muted-foreground); transition:transform .2s ease; }
+.mnc-menu-chevron svg { width:16px; height:16px; }
+.mnc-menu-trigger[data-state="open"] .mnc-menu-chevron,.mnc-menu-trigger[aria-expanded="true"] .mnc-menu-chevron { transform:rotate(180deg); }
+/* Backdrop is now a transparent click-catcher only: no dim, popover not modal. */
+.mnc-menu-backdrop { position:fixed; inset:0; z-index:90; pointer-events:auto; background:transparent; animation:mnc-dim-in .15s ease-out; }
+.mnc-menu-backdrop[data-state="closed"] { pointer-events:none; animation:mnc-dim-out .15s ease-out both; }
+.mnc-menu-content { position:fixed; z-index:93; width:72px; min-width:72px; max-width:calc(100vw - 40px); padding:8px; border:1px solid var(--navigation-glass-edge); border-radius:36px; background:var(--navigation-glass); backdrop-filter:blur(18px) saturate(160%); color:var(--foreground); box-shadow:var(--navigation-glass-shadow); transform-origin:top left; overflow:hidden; transition:width .22s cubic-bezier(.22,1,.36,1),border-radius .22s ease; }
+/* Click opens straight to full width. Hover never expands the menu. */
+.mnc-menu-content[data-state="open"] { width:272px; border-radius:28px; animation:mnc-menu-in .2s cubic-bezier(.22,1,.36,1) both; }
 .mnc-menu-content[data-state="closed"] .mnc-menu-option>span:not(.mnc-menu-icon),.mnc-menu-content[data-state="closed"] .mnc-menu-arrow { opacity:var(--mnc-label-opacity,0); transform:var(--mnc-label-transform,none); transition:none; animation:none; }
-.mnc-menu-content[data-state="closed"] { pointer-events:none; transition:none; animation:mnc-menu-out .9s cubic-bezier(.4,0,.2,1) both; }
+.mnc-menu-content[data-state="closed"] { pointer-events:none; transition:none; animation:mnc-menu-out .18s cubic-bezier(.4,0,.2,1) both; }
 .mnc-menu-option { display:flex; align-items:center; gap:12px; width:254px; min-height:56px; padding:6px; border-radius:28px; font-size:14px; font-weight:500; color:var(--foreground); text-decoration:none; outline:none; cursor:pointer; transition:background .35s ease,box-shadow .35s ease; }
 .mnc-menu-option:hover,.mnc-menu-option:focus-visible,.mnc-menu-option[data-highlighted] { background:var(--navigation-glass-hover); box-shadow:inset 0 1px 0 var(--navigation-glass-shine); color:var(--foreground); }
 .mnc-menu-option+.mnc-menu-option { margin-top:8px; }
-.mnc-menu-option>span:not(.mnc-menu-icon),.mnc-menu-arrow { opacity:0; transform:translateX(-10px); white-space:nowrap; transition:opacity .35s ease,transform .6s cubic-bezier(.22,1,.36,1); }
-.mnc-menu-content:is(:hover,:has(:focus-visible)) .mnc-menu-option>span:not(.mnc-menu-icon),.mnc-menu-content:is(:hover,:has(:focus-visible)) .mnc-menu-arrow,.mnc-menu-content[data-expanded="true"] .mnc-menu-option>span:not(.mnc-menu-icon),.mnc-menu-content[data-expanded="true"] .mnc-menu-arrow { opacity:1; transform:translateX(0); transition-delay:.15s; }
+.mnc-menu-option>span:not(.mnc-menu-icon),.mnc-menu-arrow { opacity:0; transform:translateX(-10px); white-space:nowrap; transition:opacity .18s ease,transform .18s cubic-bezier(.22,1,.36,1); }
+/* Labels fade in on click-open only, staggered 30ms / 60ms, last one done by ~240ms. */
+.mnc-menu-content[data-state="open"] .mnc-menu-option>span:not(.mnc-menu-icon),.mnc-menu-content[data-state="open"] .mnc-menu-arrow { opacity:1; transform:translateX(0); }
+.mnc-menu-content[data-state="open"] .mnc-menu-option:nth-child(1)>span:not(.mnc-menu-icon),.mnc-menu-content[data-state="open"] .mnc-menu-option:nth-child(1) .mnc-menu-arrow { transition-delay:.03s; }
+.mnc-menu-content[data-state="open"] .mnc-menu-option:nth-child(2)>span:not(.mnc-menu-icon),.mnc-menu-content[data-state="open"] .mnc-menu-option:nth-child(2) .mnc-menu-arrow { transition-delay:.06s; }
 .mnc-menu-icon { width:42px; height:42px; display:grid; place-items:center; flex:none; border-radius:50%; background:transparent; color:var(--foreground); }
 .mnc-menu-icon svg { width:21px; height:21px; }
 .mnc-menu-arrow { width:16px; height:16px; margin-left:auto; margin-right:12px; color:var(--muted-foreground); flex:none; }
-body.mnc-navigation-open { overflow:hidden; }
+/* Popover, not modal: no scroll lock while the menu is open. */
 @keyframes mnc-dim-in { from { opacity:0; } to { opacity:1; } }
 @keyframes mnc-dim-out { from { opacity:var(--mnc-dim-opacity,1); } to { opacity:0; } }
-@keyframes mnc-menu-in { from { opacity:0; transform:translateY(-12px) scaleY(.8); } to { opacity:1; transform:translateY(0) scaleY(1); } }
-@keyframes mnc-menu-out { from { opacity:var(--mnc-exit-opacity,1); width:var(--mnc-exit-width,72px); border-radius:var(--mnc-exit-radius,36px); transform:var(--mnc-exit-transform,none); } to { opacity:0; width:var(--mnc-exit-width,72px); border-radius:var(--mnc-exit-radius,36px); transform:translateY(-8px) scale(.97); } }
-@media(hover:none) { .mnc-menu-content[data-state="open"] { animation:mnc-menu-touch-in 1.25s cubic-bezier(.22,1,.36,1) both; width:272px; border-radius:28px; } .mnc-menu-content[data-state="open"] .mnc-menu-option>span:not(.mnc-menu-icon),.mnc-menu-content[data-state="open"] .mnc-menu-arrow { opacity:1; transform:none; animation:mnc-label-in .55s .4s both; } }
-@keyframes mnc-menu-touch-in { from { opacity:0; width:72px; border-radius:36px; transform:translateY(-12px); } 30% { opacity:1; width:72px; border-radius:36px; transform:translateY(0); } to { opacity:1; width:272px; border-radius:28px; transform:translateY(0); } }
+@keyframes mnc-menu-in { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+@keyframes mnc-menu-out { from { opacity:var(--mnc-exit-opacity,1); width:var(--mnc-exit-width,72px); border-radius:var(--mnc-exit-radius,36px); transform:var(--mnc-exit-transform,none); } to { opacity:0; width:var(--mnc-exit-width,72px); border-radius:var(--mnc-exit-radius,36px); transform:translateY(-4px); } }
+@media(hover:none) { .mnc-menu-content[data-state="open"] { animation:mnc-menu-in .2s cubic-bezier(.22,1,.36,1) both; width:272px; border-radius:28px; } .mnc-menu-content[data-state="open"] .mnc-menu-option>span:not(.mnc-menu-icon),.mnc-menu-content[data-state="open"] .mnc-menu-arrow { opacity:1; transform:none; animation:mnc-label-in .18s .06s both; } }
 @keyframes mnc-label-in { from { opacity:0; transform:translateX(-10px); } to { opacity:1; transform:translateX(0); } }
-@media(prefers-reduced-motion:reduce) { .mnc-menu-trigger img,.mnc-menu-content,.mnc-menu-backdrop,.mnc-menu-option>span,.mnc-menu-arrow { animation:none!important; transition:none!important; } }
-@media (max-width:640px) and (prefers-reduced-motion:no-preference) { .mnc-menu-trigger[data-state="open"] img,.mnc-menu-trigger[aria-expanded="true"] img,.mnc-menu-trigger[data-closing="true"] img { transition-duration:1.15s; } .assistant-frame:not(.hidden):not([hidden]):not([data-closing="true"]) { animation-duration:.8s; } }
+@media(prefers-reduced-motion:reduce) { .mnc-menu-trigger img,.mnc-menu-chevron,.mnc-menu-content,.mnc-menu-backdrop,.mnc-menu-option>span,.mnc-menu-arrow { animation:none!important; transition:none!important; } }
+@media (max-width:640px) and (prefers-reduced-motion:no-preference) { .assistant-frame:not(.hidden):not([hidden]):not([data-closing="true"]) { animation-duration:.8s; } }
+
+/* ===== antislop redesign (preview, 2026-12-03) =====
+   Palet: 1 warna inti (biru --primary) + 1 aksen sinyal (rose, hanya untuk
+   terlambat/error). Tema gelap dipertahankan karena ini tema kerja harian
+   tim PMO (R-21). Dials: ENERGY 1 / RHYTHM 2 / MOTION 1. */
+
+/* R-29: 8 warna grafik jadi satu skala biru, bukan 8 hue berbeda. Skala yang
+   sama dipakai grafik layar lewat token --chart-0..4 (lihat PALETTE di app.js).
+   Warna status di tabel dipertahankan sebagai satu-satunya pengkodean semantik
+   (DONE / IN PROGRESS / TODO) karena itu yang dibaca sekilas di daftar task. */
+:root{
+  --chart-0:#2f6fb4;
+  --chart-1:#5b92c9;
+  --chart-2:#8ab1dc;
+  --chart-3:#b7cfe8;
+  --chart-4:#dbe7f5;
+  --report-series-0:#2f6fb4;
+  --report-series-1:#4a86c2;
+  --report-series-2:#6a9bcf;
+  --report-series-3:#8ab1dc;
+  --report-series-4:#aac6e7;
+  --report-series-5:#c7d9ef;
+  --report-series-6:#dbe7f5;
+  --report-series-7:#e8eff8;
+}
+
+/* R-31: keputusan yang harus diambil dulu, jadi tampil pertama. */
+.attention{display:flex;align-items:center;justify-content:space-between;gap:20px;
+  border:1px solid var(--border);border-left:4px solid var(--rose);
+  border-radius:8px;padding:18px 22px;margin:6px 0 24px;background:var(--card)}
+.attention h2{font-size:13px;font-weight:600;color:var(--muted-foreground);margin:0 0 6px}
+.attention-num{font-size:15px;margin:0;color:var(--ink-soft)}
+.attention-num strong{font-size:28px;font-weight:650;color:var(--foreground);font-variant-numeric:tabular-nums}
+.attention-detail{font-size:12px;color:var(--muted-foreground);margin:8px 0 0;line-height:1.55}
+.attention .btn{flex:none}
+
+/* R-14/R-29: KPI tidak lagi 4 kartu identik. Ikon berwarna dihapus, kolom
+   Completion Rate dilebarkan, bilah progres memakai warna inti. */
+.kpi-grid{grid-template-columns:1fr 1fr 1.4fr 1fr}
+.kpi-icon{display:none}
+.kpi-progress>span{background:var(--primary)}
+.kpi-note{font-size:12px;color:var(--ink-soft)}
+
+/* R-01: gradien logo dan bayangan dekoratif dihapus. */
+.brand-mark{background:var(--primary);box-shadow:none}
+
+/* RHYTHM 2: grafik status membentang 2 kolom, sisanya 1 kolom. */
+@media (min-width:1101px){
+  .charts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chart-panel:first-child{grid-column:span 2}
+}
+
+/* Scroll behaviour instead of decorative parallax (MOTION 1): no moving
+   layers, no parallax background. The sticky topbar only gains a shadow
+   and compresses slightly once scrolled, so scroll position is readable
+   at a glance without decorative movement. */
+.topbar{transition:box-shadow .2s ease}
+.topbar-inner{transition:padding .2s ease,min-height .2s ease}
+body.scrolled .topbar{box-shadow:0 4px 16px color-mix(in oklab, var(--background) 60%, transparent)}
+body.scrolled .topbar-inner{min-height:64px;padding-top:8px;padding-bottom:8px}
+
+/* R-26: tombol export yang belum aktif dijelaskan, bukan dibiarkan mati. */
+.export-note{font-size:12px;color:var(--ink-soft);align-self:center}
+
+/* R-25: teks kecil dinaikkan ke 12px dan memakai warna yang terbaca. */
+.data-badge,.footer,table.task-table td{font-size:12px}
+.footer,.kpi-note,.attention-detail{color:var(--ink-soft)}
+
+@media (max-width:700px){
+  .attention{flex-direction:column;align-items:flex-start}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Role dan login (pratinjau lokal): tombol mata di kolom kata sandi memakai
+   warna dan radius yang sama dengan tombol lain, tanpa animasi dekoratif. */
+.password-field{position:relative;display:block}
+.password-field .search-field{height:48px;padding-right:52px}
+.password-toggle{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:6px;cursor:pointer;color:var(--muted-foreground)}
+.password-toggle:hover{background:var(--accent)}
+.password-toggle:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.password-toggle svg{width:18px;height:18px}
+
+/* Daftar pengguna demo: baris ringkas 12px, sama seperti teks kecil lain. */
+.users-form-note,.user-row small{font-size:12px;color:var(--muted-foreground)}
+#user-form{display:grid;gap:8px;margin:12px 0}
+#user-form label{font-size:12px;font-weight:600}
+#users-list{display:grid;gap:8px;margin:12px 0}
+.user-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid var(--border);border-radius:6px;padding:10px 12px}
+.user-row .user-id{flex:1 1 160px;min-width:0}
+.user-row .user-id strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.user-row .btn-sm{padding:6px 10px;font-size:12px}
+@media (max-width:700px){
+  .user-row{flex-direction:column;align-items:stretch}
+  .user-row .btn-sm{min-height:44px}
+}

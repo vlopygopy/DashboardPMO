@@ -28705,11 +28705,66 @@ const saveUploadedTasks = (filename, tasks, file) => saveLocal({filename, tasks}
 const savePivot = (pivot, file) => saveLocal({pivot}, file, 'pivot');
 const saveScreenshots = (screenshots, file, index) => saveLocal({screenshots}, file, 'screenshot'+(index+1));
 function renderStorage() {
+  const owner = window.pmoGithubStore.isOwner();
   const admin = window.pmoGithubStore.isAdmin();
-  $('storage-status').textContent = 'Folder GitHub · '+(admin?'Admin':'Viewer');
+  $('storage-status').textContent = 'Folder GitHub · '+(owner?'Owner':admin?'Admin':'Viewer');
   $('btn-admin').textContent = admin ? 'Keluar Admin' : 'Masuk Admin';
   $('manage-archives').hidden = !admin;
+  $('manage-users').hidden = !owner;
   $('file-list').innerHTML=Object.values(state.files||{}).map(file=>`<a class="btn btn-secondary btn-sm" href="https://github.com/vlopygopy/DashboardPMO/blob/main/${encodeURI(file.path)}" target="_blank" rel="noopener noreferrer">${escHtml(file.name)} ↗</a>`).join('');
+}
+
+/* ---------- Kelola Pengguna, pratinjau lokal saja ---------- */
+/* TODO (backend): wiring asli butuh kontrak API manajemen pengguna dari
+   backend Lovable (buat pengguna, ubah role, reset password, nonaktifkan).
+   Kontrak itu belum diketahui, jadi kode demo di bawah ini sengaja TIDAK
+   memanggil window.pmoGithubStore.manageUsers() dengan aksi tebakan.
+   Semua perubahan di sini hanya tersimpan di localStorage browser ini. */
+const DEMO_USERS_KEY = 'pmo-demo-users-v1';
+const DEMO_OWNER_EMAIL = 'yussacks@gmail.com';
+function demoUsersSeed() {
+  return [{ name: 'Owner PMO', email: DEMO_OWNER_EMAIL, role: 'Owner', active: true, password: '' }];
+}
+function demoUsersLoad() {
+  try {
+    const raw = localStorage.getItem(DEMO_USERS_KEY);
+    const list = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(list) && list.some(u => u && typeof u.email === 'string' && u.email.toLowerCase() === DEMO_OWNER_EMAIL)) return list;
+  } catch (e) { /* localStorage tidak tersedia atau rusak, pakai seed */ }
+  const seeded = demoUsersSeed();
+  try { localStorage.setItem(DEMO_USERS_KEY, JSON.stringify(seeded)); } catch (e) { /* abaikan */ }
+  return seeded;
+}
+function demoUsersSave(list) {
+  try { localStorage.setItem(DEMO_USERS_KEY, JSON.stringify(list)); } catch (e) { /* abaikan */ }
+}
+function demoTempPassword() {
+  const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const bytes = new Uint8Array(10);
+  (window.crypto || {}).getRandomValues ? window.crypto.getRandomValues(bytes) : bytes.forEach((_, i) => { bytes[i] = Math.floor(Math.random() * chars.length); });
+  return Array.from(bytes, b => chars[b % chars.length]).join('');
+}
+function renderUsers() {
+  const users = demoUsersLoad();
+  const box = $('users-list');
+  if (!users.length) { box.innerHTML = '<p class="muted">Belum ada pengguna demo.</p>'; return; }
+  box.innerHTML = users.map(u => {
+    const isOwner = u.email.toLowerCase() === DEMO_OWNER_EMAIL;
+    const status = u.active ? '' : ' · Nonaktif';
+    const roleBtn = isOwner ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-action="role" data-email="${escHtml(u.email)}">Jadikan ${u.role === 'Admin' ? 'Viewer' : 'Admin'}</button>`;
+    const toggleBtn = isOwner ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-action="toggle" data-email="${escHtml(u.email)}">${u.active ? 'Nonaktifkan' : 'Aktifkan'}</button>`;
+    const resetBtn = isOwner ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-action="reset" data-email="${escHtml(u.email)}">Reset Password</button>`;
+    const removeBtn = isOwner ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-action="remove" data-email="${escHtml(u.email)}">Hapus</button>`;
+    return `<div class="user-row"><span class="user-id"><strong>${escHtml(u.name)}</strong><small>${escHtml(u.email)} · ${escHtml(u.role)}${status}</small></span>${roleBtn}${resetBtn}${toggleBtn}${removeBtn}</div>`;
+  }).join('');
+}
+function openUsersDialog() {
+  if (!window.pmoGithubStore.isOwner()) return;
+  $('user-message').textContent = '';
+  $('user-temp').hidden = true;
+  $('user-temp').textContent = '';
+  renderUsers();
+  $('users-dialog').showModal();
 }
 
 /* ---------- Laporan PDF ---------- */
@@ -28723,7 +28778,7 @@ function openWeeklyReport(...args) { return window.pmoExport.openWeeklyReport(..
    ============================================================ */
 const COLUMNS = ['Project','Business Owner','Task Name','Status','Type','PIC','From','Due Date','Overdue Date'];
 const cssToken=name=>getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim();
-const PALETTE=['emerald','amber','cyan','violet','primary','rose'].map(cssToken);
+const PALETTE=['chart-0','chart-1','chart-2','chart-3','chart-4'].map(cssToken);
 const formatNumber = n => new Intl.NumberFormat('id-ID').format(n);
 const uniqueSorted = values => [...new Set(values.filter(x => x && x !== '-'))].sort((a, b) => a.localeCompare(b, 'id'));
 
@@ -28818,6 +28873,7 @@ Chart.defaults.color = cssToken('muted-foreground');
 Chart.defaults.borderColor = cssToken('border');
 Chart.defaults.font.family = 'IBM Plex Sans, system-ui, sans-serif';
 Chart.defaults.font.size = 11;
+Chart.defaults.animation.duration = 300;
 const tooltipStyle = {backgroundColor:cssToken('card'),borderColor:cssToken('border'),borderWidth:1,titleColor:cssToken('foreground'),bodyColor:cssToken('ink-soft'),padding:10,cornerRadius:6};
 
 function makeChart(id, config) {
@@ -29055,7 +29111,12 @@ async function handleFile(file) {
   }
 }
 async function clearData() {
-  showError('Data terbaru dilindungi; arsip lama dapat dihapus melalui Kelola Arsip.');
+  if (!window.pmoGithubStore.isAdmin()) return;
+  try {
+    const archives = (await window.pmoGithubStore.archives()).filter(a => a.id !== window.pmoGithubStore.latestId());
+    $('archive-list').innerHTML = archives.length ? archives.map(a => `<label class="archive-item"><input type="checkbox" value="${escHtml(a.id)}"><span>${escHtml(a.filename)}<small>${escHtml(new Date(a.updatedAt).toLocaleString('id-ID'))}</small></span></label>`).join('') : '<p class="muted">Belum ada arsip lama.</p>';
+    $('archive-dialog').showModal();
+  } catch (e) { showError(e.message); }
 }
 async function exportPdf() {
  showProgress('PDF');
@@ -29167,11 +29228,63 @@ $('btn-admin').onclick=async()=>{
 };
 $('admin-close').onclick=()=>$('admin-dialog').close();
 $('admin-forgot').onclick=async()=>{
- const button=$('admin-forgot');button.disabled=true;$('admin-submit').disabled=true;
- $('admin-error').textContent='Mengirim tautan reset ke yussacks@gmail.com…';
- try{const result=await window.pmoGithubStore.recoverPassword();$('admin-error').textContent=result.message;}
- catch(error){$('admin-error').textContent=error.message || 'Tautan belum dapat dikirim. Coba lagi nanti.';}
- finally{button.disabled=false;$('admin-submit').disabled=false;}
+  const email=$('admin-email').value.trim();
+  if(!email){$('admin-error').textContent='Isi email dulu untuk reset password.';$('admin-email').focus();return;}
+  const button=$('admin-forgot');button.disabled=true;$('admin-submit').disabled=true;
+  $('admin-error').textContent='Mengirim tautan reset…';
+  try{const result=await window.pmoGithubStore.recoverPassword();$('admin-error').textContent=(result && result.message) ? result.message : 'Tautan reset sudah dikirim. Cek inbox email admin.';}
+  catch(error){$('admin-error').textContent=error.message || 'Tautan belum dapat dikirim. Coba lagi nanti.';}
+  finally{button.disabled=false;$('admin-submit').disabled=false;}
+};
+const EYE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.59 9.59 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
+$('password-toggle').onclick=()=>{
+  const input=$('admin-password');
+  const show=input.type==='password';
+  input.type=show?'text':'password';
+  const btn=$('password-toggle');
+  btn.setAttribute('aria-pressed',String(show));
+  btn.setAttribute('aria-label',show?'Sembunyikan kata sandi':'Tampilkan kata sandi');
+  btn.innerHTML=show?EYE_OFF_SVG:EYE_SVG;
+  input.focus();
+};
+$('manage-users').onclick=()=>{openUsersDialog();};
+$('users-close').onclick=()=>{$('users-dialog').close();$('user-temp').hidden=true;$('user-temp').textContent='';};
+$('user-form').onsubmit=e=>{
+  e.preventDefault();
+  if(!window.pmoGithubStore.isOwner())return;
+  const name=$('user-name').value.trim();
+  const email=$('user-email').value.trim().toLowerCase();
+  const role=$('user-role').value;
+  const password=$('user-password').value;
+  const msg=$('user-message');
+  $('user-temp').hidden=true;$('user-temp').textContent='';
+  if(!name || !email || password.length < 8){msg.textContent='Lengkapi nama, email, dan kata sandi minimal 8 karakter.';return;}
+  const users=demoUsersLoad();
+  if(users.some(u=>u.email.toLowerCase()===email)){msg.textContent='Email itu sudah terdaftar sebagai pengguna demo.';return;}
+  users.push({name,email,role,active:true,password});
+  demoUsersSave(users);
+  $('user-form').reset();
+  msg.textContent='Pengguna demo '+name+' ('+role+') ditambahkan.';
+  renderUsers();
+};
+$('users-list').onclick=e=>{
+  const btn=e.target.closest('button[data-action]');
+  if(!btn || !window.pmoGithubStore.isOwner())return;
+  const email=btn.dataset.email;
+  const action=btn.dataset.action;
+  const users=demoUsersLoad();
+  const user=users.find(u=>u.email===email);
+  if(!user || user.email.toLowerCase()===DEMO_OWNER_EMAIL)return;
+  const msg=$('user-message');
+  $('user-temp').hidden=true;$('user-temp').textContent='';
+  if(action==='role'){user.role=user.role==='Admin'?'Viewer':'Admin';msg.textContent='Role '+user.name+' diubah menjadi '+user.role+'.';}
+  else if(action==='toggle'){user.active=!user.active;msg.textContent=user.name+(user.active?' diaktifkan kembali.':' dinonaktifkan.');}
+  else if(action==='reset'){const temp=demoTempPassword();user.password=temp;const tempBox=$('user-temp');tempBox.textContent='Kata sandi sementara untuk '+user.email+': '+temp+'. Simpan sekarang, kata sandi ini tidak ditampilkan lagi.';tempBox.hidden=false;msg.textContent='Kata sandi sementara dibuat untuk '+user.name+'.';}
+  else if(action==='remove'){if(!confirm('Hapus pengguna demo '+user.name+' ('+user.email+')?'))return;const index=users.indexOf(user);users.splice(index,1);msg.textContent='Pengguna demo '+user.name+' dihapus.';}
+  else return;
+  demoUsersSave(users);
+  renderUsers();
 };
 $('admin-form').onsubmit=async e=>{
  e.preventDefault();$('admin-submit').disabled=true;$('admin-error').textContent='';
@@ -29245,7 +29358,7 @@ load();
  const logo=document.querySelector('.brand-logo');
  if(!logo)return;
  const trigger=document.createElement('button');trigger.type='button';trigger.className='btn btn-ghost mnc-menu-trigger';trigger.setAttribute('aria-label','Menu MNC');trigger.title='Menu MNC';trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-haspopup','menu');
- logo.replaceWith(trigger);trigger.append(logo);
+ logo.replaceWith(trigger);trigger.append(logo);const chev=document.createElement('span');chev.className='mnc-menu-chevron';chev.setAttribute('aria-hidden','true');chev.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';trigger.append(chev);
  const backdrop=document.createElement('div');backdrop.className='mnc-menu-backdrop';backdrop.hidden=true;
  const menu=document.createElement('div');menu.className='mnc-menu-content';menu.role='menu';menu.setAttribute('aria-label','Navigasi MNC');menu.tabIndex=-1;menu.id='mnc-navigation';menu.hidden=true;trigger.setAttribute('aria-controls',menu.id);
  const base=location.hostname==='localhost'&&location.port==='8080'?'':'https://task-trail-weekly.lovable.app';
@@ -29256,11 +29369,11 @@ load();
  const items=()=>Array.from(menu.querySelectorAll('a'));
  function position(){const rect=trigger.getBoundingClientRect();menu.style.left=Math.max(20,Math.min(rect.left,innerWidth-292))+'px';menu.style.top=rect.bottom+16+'px'}
  let closeTimer;
- function close(){if(trigger.getAttribute('aria-expanded')!=='true')return;clearTimeout(closeTimer);const visual=getComputedStyle(menu);menu.style.setProperty('--mnc-exit-width',visual.width);menu.style.setProperty('--mnc-exit-radius',visual.borderRadius);menu.style.setProperty('--mnc-exit-transform',visual.transform);menu.style.setProperty('--mnc-exit-opacity',visual.opacity);menu.querySelectorAll('.mnc-menu-option>span:not(.mnc-menu-icon),.mnc-menu-arrow').forEach(label=>{const visible=getComputedStyle(label);label.style.setProperty('--mnc-label-opacity',visible.opacity);label.style.setProperty('--mnc-label-transform',visible.transform)});backdrop.style.setProperty('--mnc-dim-opacity',getComputedStyle(backdrop).opacity);trigger.setAttribute('aria-expanded','false');trigger.dataset.closing='true';menu.dataset.state='closed';menu.inert=true;backdrop.dataset.state='closed';document.body.classList.remove('mnc-navigation-open');document.body.classList.add('mnc-navigation-closing');trigger.focus();closeTimer=setTimeout(()=>{menu.hidden=true;backdrop.hidden=true;trigger.dataset.closing='false';document.body.classList.remove('mnc-navigation-closing')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:950)}
+ function close(){if(trigger.getAttribute('aria-expanded')!=='true')return;clearTimeout(closeTimer);const visual=getComputedStyle(menu);menu.style.setProperty('--mnc-exit-width',visual.width);menu.style.setProperty('--mnc-exit-radius',visual.borderRadius);menu.style.setProperty('--mnc-exit-transform',visual.transform);menu.style.setProperty('--mnc-exit-opacity',visual.opacity);menu.querySelectorAll('.mnc-menu-option>span:not(.mnc-menu-icon),.mnc-menu-arrow').forEach(label=>{const visible=getComputedStyle(label);label.style.setProperty('--mnc-label-opacity',visible.opacity);label.style.setProperty('--mnc-label-transform',visible.transform)});backdrop.style.setProperty('--mnc-dim-opacity',getComputedStyle(backdrop).opacity);trigger.setAttribute('aria-expanded','false');trigger.dataset.closing='true';menu.dataset.state='closed';menu.inert=true;backdrop.dataset.state='closed';document.body.classList.remove('mnc-navigation-open');document.body.classList.add('mnc-navigation-closing');trigger.focus();closeTimer=setTimeout(()=>{menu.hidden=true;backdrop.hidden=true;trigger.dataset.closing='false';document.body.classList.remove('mnc-navigation-closing')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:180)}
  function open(){clearTimeout(closeTimer);position();menu.hidden=false;menu.inert=false;menu.dataset.state='open';backdrop.hidden=false;backdrop.dataset.state='open';trigger.dataset.closing='false';trigger.setAttribute('aria-expanded','true');document.body.classList.remove('mnc-navigation-closing');document.body.classList.add('mnc-navigation-open');menu.focus()}
  trigger.onclick=()=>trigger.getAttribute('aria-expanded')==='true'?close():open();backdrop.onclick=close;
  trigger.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();open()}};
  menu.onkeydown=e=>{const links=items(),index=links.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Tab'){e.preventDefault();links[(index+(e.key==='ArrowUp'||e.shiftKey?-1:1)+links.length)%links.length]?.focus()}};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();close()}});
- window.addEventListener('resize',()=>{if(!menu.hidden)position()});window.addEventListener('scroll',()=>{if(!menu.hidden)close()});
+ window.addEventListener('resize',()=>{if(!menu.hidden)position()});window.addEventListener('scroll',()=>{if(!menu.hidden)close()});window.addEventListener('scroll',()=>{document.body.classList.toggle('scrolled',scrollY>8)},{passive:true});document.body.classList.toggle('scrolled',scrollY>8);
 })();
