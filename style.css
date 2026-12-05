@@ -274,10 +274,11 @@ table.task-table td.business-owner-cell{min-width:144px;max-width:240px;overflow
    terlambat/error). Tema gelap dipertahankan karena ini tema kerja harian
    tim PMO (R-21). Dials: ENERGY 1 / RHYTHM 2 / MOTION 1. */
 
-/* R-29: 8 warna grafik jadi satu skala biru, bukan 8 hue berbeda. Skala yang
+/* R-29: grafik Type memakai satu skala biru, bukan 8 hue berbeda. Skala yang
    sama dipakai grafik layar lewat token --chart-0..4 (lihat PALETTE di app.js).
-   Warna status di tabel dipertahankan sebagai satu-satunya pengkodean semantik
-   (DONE / IN PROGRESS / TODO) karena itu yang dibaca sekilas di daftar task. */
+   Warna status di diagram Status dan di batang PIC memakai warna yang sama
+   dengan pill status di tabel (DONE emerald, IN PROGRESS amber, TODO cyan,
+   BACKLOG violet), jadi satu status selalu satu warna di mana pun. */
 :root{
   --chart-0:#2f6fb4;
   --chart-1:#5b92c9;
@@ -314,10 +315,9 @@ table.task-table td.business-owner-cell{min-width:144px;max-width:240px;overflow
 /* R-01: gradien logo dan bayangan dekoratif dihapus. */
 .brand-mark{background:var(--primary);box-shadow:none}
 
-/* RHYTHM 2: grafik status membentang 2 kolom, sisanya 1 kolom. */
+/* RHYTHM 2: keempat grafik sama besar, grid 2x2. Status tidak lagi membentang 2 kolom. */
 @media (min-width:1101px){
   .charts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .chart-panel:first-child{grid-column:span 2}
 }
 
 /* Scroll behaviour instead of decorative parallax (MOTION 1): no moving

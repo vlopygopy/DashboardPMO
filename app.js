@@ -28790,6 +28790,7 @@ function openWeeklyReport(...args) { return window.pmoExport.openWeeklyReport(..
 const COLUMNS = ['Project','Business Owner','Task Name','Status','Type','PIC','From','Due Date','Overdue Date'];
 const cssToken=name=>getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim();
 const PALETTE=['chart-0','chart-1','chart-2','chart-3','chart-4'].map(cssToken);
+const STATUS_COLORS={DONE:cssToken('emerald'),'IN PROGRESS':cssToken('amber'),TODO:cssToken('cyan'),BACKLOG:cssToken('violet')};
 const formatNumber = n => new Intl.NumberFormat('id-ID').format(n);
 const uniqueSorted = values => [...new Set(values.filter(x => x && x !== '-'))].sort((a, b) => a.localeCompare(b, 'id'));
 
@@ -28902,14 +28903,14 @@ function renderCharts(filtered) {
   const statusData = STATUSES.map(name => ({ name, value: filtered.filter(t => t.Status === name).length })).filter(x => x.value);
   makeChart('chart-status', statusData.length ? {
     type: 'doughnut',
-    data: { labels: statusData.map(x => x.name), datasets: [{ data: statusData.map(x => x.value), backgroundColor: PALETTE, borderColor: cssToken('card'), borderWidth: 3 }] },
+    data: { labels: statusData.map(x => x.name), datasets: [{ data: statusData.map(x => x.value), backgroundColor: statusData.map(x => STATUS_COLORS[x.name]), borderColor: cssToken('card'), borderWidth: 3 }] },
     options: { maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8 } }, tooltip: tooltipStyle }, onClick: (e, el) => { if (el.length) pickFilter('Status', statusData[el[0].index].name); } },
   } : emptyChartConfig());
 
   const picNames = uniqueSorted(filtered.map(t => t.PIC)).map(name => ({ name, total: filtered.filter(t => t.PIC === name).length })).sort((a, b) => b.total - a.total).slice(0, 7).map(x => x.name);
   makeChart('chart-pic', picNames.length ? {
     type: 'bar',
-    data: { labels: picNames, datasets: STATUSES.map((status, i) => ({ label: status, data: picNames.map(name => filtered.filter(t => t.PIC === name && t.Status === status).length), backgroundColor: PALETTE[i], stack: 'a' })) },
+    data: { labels: picNames, datasets: STATUSES.map((status, i) => ({ label: status, data: picNames.map(name => filtered.filter(t => t.PIC === name && t.Status === status).length), backgroundColor: STATUS_COLORS[status], stack: 'a' })) },
     options: { maintainAspectRatio: false, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, ticks: { precision: 0 } } }, plugins: { legend: { display: false }, tooltip: tooltipStyle }, onClick: (e, el) => { if (el.length) pickFilter('PIC', picNames[el[0].index]); } },
   } : emptyChartConfig());
 
@@ -29304,6 +29305,8 @@ $('users-form').onsubmit=async e=>{
   try{
     await window.pmoGithubStore.manageUsers('create',{email,password});
     $('users-email').value='';$('users-password').value='';error.textContent='';
+    $('users-password').type='password';
+    const toggle=$('users-password-toggle');toggle.setAttribute('aria-pressed','false');toggle.setAttribute('aria-label','Tampilkan kata sandi');toggle.innerHTML=EYE_SVG;
     notify('Akun Admin '+email+' dibuat.');
     await refreshUsers();
   }catch(err){
@@ -29335,6 +29338,16 @@ $('password-toggle').onclick=()=>{
   const show=input.type==='password';
   input.type=show?'text':'password';
   const btn=$('password-toggle');
+  btn.setAttribute('aria-pressed',String(show));
+  btn.setAttribute('aria-label',show?'Sembunyikan kata sandi':'Tampilkan kata sandi');
+  btn.innerHTML=show?EYE_OFF_SVG:EYE_SVG;
+  input.focus();
+};
+$('users-password-toggle').onclick=()=>{
+  const input=$('users-password');
+  const show=input.type==='password';
+  input.type=show?'text':'password';
+  const btn=$('users-password-toggle');
   btn.setAttribute('aria-pressed',String(show));
   btn.setAttribute('aria-label',show?'Sembunyikan kata sandi':'Tampilkan kata sandi');
   btn.innerHTML=show?EYE_OFF_SVG:EYE_SVG;
