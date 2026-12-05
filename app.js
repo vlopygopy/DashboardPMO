@@ -28413,14 +28413,29 @@ window.pmoGithubStore = (() => {
     const rows = await fetchManifest();
     return rows.map(a => ({ ...a, updatedAt: a.uploadedAt }));
   }
+  let fallbackInfo = null;
   async function read(id) {
-    if (!id) { await fetchManifest(); id = latestId; }
-    if (!id) return null;
-    const response = await fetch('uploads/' + encodeURIComponent(id) + '/data.json', { cache: 'no-store' });
-    if (!response.ok) throw new Error('Arsip tidak ditemukan.');
-    const data = await response.json();
-    currentId = id;
-    return data;
+    const rows = await fetchManifest();
+    if (!rows.length) return null;
+    if (!id) id = latestId;
+    const candidates = [id, ...rows.map(a => a.id).filter(x => x && x !== id)];
+    let lastError = null;
+    for (const candidate of candidates) {
+      try {
+        const response = await fetch('uploads/' + encodeURIComponent(candidate) + '/data.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Arsip tidak ditemukan.');
+        const data = await response.json();
+        currentId = candidate;
+        if (candidate !== id) {
+          const failed = rows.find(a => a.id === id);
+          const loaded = rows.find(a => a.id === candidate);
+          fallbackInfo = { requested: id, loaded: candidate, requestedName: failed?.filename || id, loadedName: loaded?.filename || candidate, loadedAt: loaded?.uploadedAt || '' };
+          latestId = candidate;
+        } else fallbackInfo = null;
+        return data;
+      } catch (e) { lastError = e; }
+    }
+    throw lastError || new Error('Arsip tidak ditemukan.');
   }
   async function fileBase64(file) {
     if (!file || file.size > 5 * 1024 * 1024) throw new Error('Ukuran file maksimal 5 MB.');
@@ -28437,13 +28452,19 @@ window.pmoGithubStore = (() => {
     if (!response.ok) { if (response.status === 401 || response.status === 403) session = null; throw new Error(result.error || ('Worker gagal (' + response.status + ').')); }
     return result;
   }
+  let saveInFlight = null;
   async function save(fields, file, kind) {
     if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
-    const result = await workerRequest('/upload', { kind, filename: file.name, content: await fileBase64(file), data: fields, ...(kind === 'weekly' || (kind === 'pivot' && !currentId) ? {} : { id: currentId }) });
-    currentId = result.id || currentId;
-    manifestCache = null;
-    await archives();
-    return result;
+    if (saveInFlight) throw new Error('Penyimpanan sedang berjalan. Tunggu sampai selesai.');
+    const run = (async () => {
+      const result = await workerRequest('/upload', { kind, filename: file.name, content: await fileBase64(file), data: fields, ...(kind === 'weekly' || (kind === 'pivot' && !currentId) ? {} : { id: currentId }) });
+      currentId = result.id || currentId;
+      manifestCache = null;
+      await archives();
+      return result;
+    })();
+    saveInFlight = run;
+    try { return await run; } finally { if (saveInFlight === run) saveInFlight = null; }
   }
   async function deleteArchives(ids) {
     if (!session) throw new Error('Hanya admin yang dapat menghapus arsip.');
@@ -28476,7 +28497,11 @@ window.pmoGithubStore = (() => {
     session = data.session || null;
     supabase.auth.onAuthStateChange((_event, next) => { session = next; });
   }
-  return { read, archives, save, deleteArchives, login, logout, recoverPassword, initAuth, isOwner: () => (session?.user?.email || '').toLowerCase() === OWNER_EMAIL, isAdmin: () => Boolean(session), latestId: () => latestId };
+  async function manageUsers(action, payload) {
+    if (!session) throw new Error('Masuk sebagai Owner terlebih dahulu.');
+    return workerRequest('/users', { action, ...(payload || {}) });
+  }
+  return { read, archives, save, deleteArchives, login, logout, recoverPassword, initAuth, manageUsers, isOwner: () => (session?.user?.email || '').toLowerCase() === OWNER_EMAIL, isAdmin: () => Boolean(session), latestId: () => latestId, currentId: () => currentId, lastFallback: () => fallbackInfo };
 })();
 ;
 /* ---------- Data proyek & wiki (untuk laporan PDF) ---------- */
@@ -28718,7 +28743,9 @@ async function selectArchive(id) {
   try {
     const data = await window.pmoGithubStore.read(id);
     if (!data) throw new Error('Arsip tidak ditemukan.');
-    state.archiveId=id; applySaved(data);
+    state.archiveId=window.pmoGithubStore.currentId(); applySaved(data);
+    const fallback = window.pmoGithubStore.lastFallback();
+    if (fallback) notify('Arsip "' + fallback.requestedName + '" tidak dapat dimuat; menampilkan arsip ' + fallback.loadedName + '.');
     state.filters={Project:[],Status:[],Type:[],PIC:[]};state.search='';$('task-search').value='';state.page=1;state.sort=null;
     showError('');renderAll();
   } catch(e) { $('archive-select').value=state.archiveId;showError(e.message || 'Arsip GitHub tidak dapat dimuat.'); }
@@ -28746,6 +28773,7 @@ function renderStorage() {
   if (owner || admin) { badge.hidden = false; badge.textContent = 'Folder GitHub · ' + (owner ? 'Owner' : 'Admin'); }
   else badge.hidden = true;
   $('btn-admin').textContent = admin ? 'Keluar Admin' : 'Masuk Admin';
+  $('btn-users').hidden = !owner;
   $('manage-archives').hidden = !admin;
   $('file-list').innerHTML=Object.values(state.files||{}).map(file=>`<a class="btn btn-secondary btn-sm" href="https://github.com/vlopygopy/DashboardPMO/blob/main/${encodeURI(file.path)}" target="_blank" rel="noopener noreferrer">${escHtml(file.name)} ↗</a>`).join('');
 }
@@ -29049,7 +29077,11 @@ async function load() {
   try {
     const local = await window.pmoGithubStore.read();
     if (revision !== localRevision || importBusy || localBusy) return;
-    if (local) applySaved(local);
+    if (local) {
+      applySaved(local);
+      const fallback = window.pmoGithubStore.lastFallback();
+      if (fallback) notify('Arsip terbaru tidak dapat dimuat; menampilkan arsip ' + fallback.loadedName + '.');
+    }
     renderAll();
     await listArchives();
   } catch (e) { showError(e?.message || 'Data GitHub tidak dapat dimuat.'); }
@@ -29057,6 +29089,7 @@ async function load() {
 
 /* ---------- Aksi unggah & hapus ---------- */
 let importBusy = false;
+let lastUpload = null;
 function importStatus(message, busy = false) {
   $('import-status').textContent = message;
   $('import-status').hidden = !message;
@@ -29064,6 +29097,14 @@ function importStatus(message, busy = false) {
 }
 async function handleFile(file) {
   if (state.archiveId || importBusy || localBusy || !file || !window.pmoGithubStore.isAdmin()) return;
+  if (lastUpload && lastUpload.name === file.name && Date.now() - lastUpload.at < 60000) {
+    if (!lastUpload.warned) {
+      lastUpload.warned = true;
+      importStatus('File ini baru saja diunggah ' + new Date(lastUpload.at).toLocaleTimeString('id-ID') + '.');
+      showError('File yang sama baru saja berhasil diunggah. Pilih file lagi sekali untuk mengunggah ulang file yang sama.');
+      return;
+    }
+  }
   if (!/\.(xlsx|xls|csv)$/i.test(file.name)) { showError('Gunakan file .xlsx, .xls, atau .csv.'); return; }
   importBusy = true;
   showError('');
@@ -29075,6 +29116,7 @@ async function handleFile(file) {
     const label = `${file.name} (${data.length} baris)`;
     importStatus(`${data.length} task terbaca. Menyimpan di GitHub…`, true);
     await saveUploadedTasks(label, data, file);
+    lastUpload = { name: file.name, at: Date.now(), warned: false };
     state.pivot=null;state.screenshots=[null,null];
     state.tasks = data; state.filename = label; state.sort = null;
     state.filters = { Project: [], Status: [], Type: [], PIC: [] };
@@ -29096,6 +29138,7 @@ async function handleFile(file) {
 async function clearData() {
   if (!window.pmoGithubStore.isAdmin()) return;
   try {
+    resetArchiveDeleteBtn();
     const archives = (await window.pmoGithubStore.archives()).filter(a => a.id !== window.pmoGithubStore.latestId());
     $('archive-list').innerHTML = archives.length ? archives.map(a => `<label class="archive-item"><input type="checkbox" value="${escHtml(a.id)}"><span>${escHtml(a.filename)}<small>${escHtml(new Date(a.updatedAt).toLocaleString('id-ID'))}</small></span></label>`).join('') : '<p class="muted">Belum ada arsip lama.</p>';
     $('archive-dialog').showModal();
@@ -29183,18 +29226,28 @@ $('export-download').onclick=()=>exportPpt();
 $('manage-archives').onclick=async()=>{
  if(!window.pmoGithubStore.isAdmin())return;
  try {
+  resetArchiveDeleteBtn();
   const archives=(await window.pmoGithubStore.archives()).filter(a=>a.id!==window.pmoGithubStore.latestId());
   $('archive-list').innerHTML=archives.length ? archives.map(a=>`<label class="archive-item"><input type="checkbox" value="${escHtml(a.id)}"><span>${escHtml(a.filename)}<small>${escHtml(new Date(a.updatedAt).toLocaleString('id-ID'))}</small></span></label>`).join('') : '<p class="muted">Belum ada arsip lama.</p>';
   $('archive-dialog').showModal();
  } catch(e){showError(e.message);}
 };
-$('archive-close').onclick=()=>$('archive-dialog').close();
+function resetArchiveDeleteBtn(){const btn=$('archive-delete');btn.dataset.armed='';btn.textContent='Hapus Terpilih';clearTimeout(window.archiveDeleteArmTimer);}
+$('archive-close').onclick=()=>{resetArchiveDeleteBtn();$('archive-dialog').close();};
 $('archive-delete').onclick=async()=>{
  if(!window.pmoGithubStore.isAdmin())return;
  const ids=[...$('archive-list').querySelectorAll('input:checked')].map(x=>x.value);
  if(!ids.length)return;
  if(ids.length>100){notify('Pilih maksimal 100 arsip.');return;}
- if(!confirm(`Hapus ${ids.length} arsip GitHub terpilih? File juga dihapus dari folder aktif; riwayat GitHub masih dapat menyimpan salinan.`))return;
+ const btn=$('archive-delete');
+ if(btn.dataset.armed!=='1'){
+  btn.dataset.armed='1';
+  btn.textContent='Yakin hapus ' + ids.length + ' arsip? Klik lagi untuk menghapus';
+  clearTimeout(window.archiveDeleteArmTimer);
+  window.archiveDeleteArmTimer=setTimeout(resetArchiveDeleteBtn,8000);
+  return;
+ }
+ resetArchiveDeleteBtn();
  $('archive-delete').disabled=true;
  try {
   const count=await window.pmoGithubStore.deleteArchives(ids);
@@ -29202,6 +29255,62 @@ $('archive-delete').onclick=async()=>{
   $('archive-dialog').close();notify(`${count} arsip GitHub berhasil dihapus`);
  } catch(e){showError('Arsip lokal gagal dihapus. Coba lagi.');}
  finally{$('archive-delete').disabled=false;}
+};
+
+/* ---------- Kelola Pengguna (Owner) ---------- */
+async function refreshUsers(){
+  const box=$('users-list');
+  $('users-form').hidden=false;
+  box.innerHTML='<p class="muted">Memuat daftar pengguna…</p>';
+  try{
+    const result=await window.pmoGithubStore.manageUsers('list');
+    const users=result.users||[];
+    box.innerHTML=users.length?users.map(u=>`<div class="archive-item"><span>${escHtml(u.email)}<small>${escHtml(u.role==='Owner'?'Owner':'Admin')} · dibuat ${escHtml(u.created_at?new Date(u.created_at).toLocaleDateString('id-ID'):'-')}${u.last_sign_in_at?' · terakhir masuk '+escHtml(new Date(u.last_sign_in_at).toLocaleDateString('id-ID')):''}</small></span>${u.role==='Owner'?'':'<span><button type="button" class="btn btn-secondary btn-sm" data-user-reset="'+escHtml(u.email)+'">Reset Password</button> <button type="button" class="btn btn-secondary btn-sm" data-user-delete="'+escHtml(u.id)+'" data-user-email="'+escHtml(u.email)+'">Hapus</button></span>'}</div>`).join(''):'<p class="muted">Belum ada pengguna Admin.</p>';
+    box.querySelectorAll('[data-user-delete]').forEach(btn=>btn.onclick=async()=>{
+      if(btn.dataset.armed!=='1'){btn.dataset.armed='1';btn.textContent='Yakin hapus? Klik lagi';return;}
+      btn.disabled=true;
+      try{await window.pmoGithubStore.manageUsers('delete',{id:btn.dataset.userDelete});notify('Pengguna '+btn.dataset.userEmail+' dihapus.');await refreshUsers();}
+      catch(e){showError(e.message||'Pengguna gagal dihapus.');btn.disabled=false;}
+    });
+    box.querySelectorAll('[data-user-reset]').forEach(btn=>btn.onclick=async()=>{
+      btn.disabled=true;
+      try{await window.pmoGithubStore.manageUsers('reset',{email:btn.dataset.userReset});notify('Tautan reset password dikirim ke '+btn.dataset.userReset+'.');}
+      catch(e){showError(e.message||'Tautan reset gagal dikirim.');}
+      finally{btn.disabled=false;}
+    });
+  }catch(e){
+    const message=e.message||'';
+    if(/tidak dikenal|belum aktif|SERVICE_ROLE|belum dikonfigurasi/i.test(message)){
+      box.innerHTML='<p class="muted">Kelola Pengguna belum aktif. Worker belum menyediakan pengelolaan pengguna. Aktifkan dengan deploy ulang Worker yang sudah berisi endpoint /users, lalu simpan secret SUPABASE_SERVICE_ROLE_KEY di Cloudflare. Dashboard tetap berjalan normal.</p>';
+      $('users-form').hidden=true;
+    }else{
+      box.innerHTML='<p class="muted">Daftar pengguna belum dapat dimuat: '+escHtml(message||'Worker belum dikonfigurasi.')+'</p>';
+    }
+  }
+}
+$('btn-users').onclick=async()=>{
+  if(!window.pmoGithubStore.isOwner())return;
+  $('users-dialog').showModal();
+  await refreshUsers();
+};
+$('users-close').onclick=()=>$('users-dialog').close();
+$('users-form').onsubmit=async e=>{
+  e.preventDefault();
+  const email=$('users-email').value.trim();
+  const password=$('users-password').value;
+  const error=$('users-error');
+  if(password.length<8){error.textContent='Kata sandi minimal 8 karakter.';return;}
+  $('users-submit').disabled=true;error.textContent='Membuat akun…';
+  try{
+    await window.pmoGithubStore.manageUsers('create',{email,password});
+    $('users-email').value='';$('users-password').value='';error.textContent='';
+    notify('Akun Admin '+email+' dibuat.');
+    await refreshUsers();
+  }catch(err){
+    const message=err.message||'';
+    error.textContent=/tidak dikenal|belum aktif|SERVICE_ROLE|belum dikonfigurasi/i.test(message)?'Kelola Pengguna belum aktif. Aktifkan dulu Worker dengan endpoint /users dan secret SUPABASE_SERVICE_ROLE_KEY.':(message||'Akun gagal dibuat.');
+  }
+  finally{$('users-submit').disabled=false;}
 };
 
 /* ---------- Mulai ---------- */
@@ -29246,26 +29355,5 @@ window.pmoGithubStore.initAuth().then(()=>{renderAll();}).catch(()=>{});
 ;
 /* Asisten Lovable dihapus: dashboard ini tidak lagi memakai Lovable. */
 ;
-(()=>{
- const logo=document.querySelector('.brand-logo');
- if(!logo)return;
- const trigger=document.createElement('button');trigger.type='button';trigger.className='btn btn-ghost mnc-menu-trigger';trigger.setAttribute('aria-label','Menu MNC');trigger.title='Menu MNC';trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-haspopup','menu');
- logo.replaceWith(trigger);trigger.append(logo);const chev=document.createElement('span');chev.className='mnc-menu-chevron';chev.setAttribute('aria-hidden','true');chev.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';trigger.append(chev);
- const backdrop=document.createElement('div');backdrop.className='mnc-menu-backdrop';backdrop.hidden=true;
- const menu=document.createElement('div');menu.className='mnc-menu-content';menu.role='menu';menu.setAttribute('aria-label','Navigasi MNC');menu.tabIndex=-1;menu.id='mnc-navigation';menu.hidden=true;trigger.setAttribute('aria-controls',menu.id);
- const base='https://github.com/vlopygopy/DashboardPMO';
- const icons=['<path d="M3 7V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 10h18"/>','<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/><path d="M16 3a4 4 0 0 1 0 8"/>'];
- const svg=paths=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
- [['Folder GitHub','/tree/main/uploads'],['Repo GitHub','']].forEach(([label,path],i)=>{const link=document.createElement('a');link.className='mnc-menu-option';link.role='menuitem';link.href=base+path;link.target='_blank';link.rel='noopener';link.innerHTML=`<span class="mnc-menu-icon">${svg(icons[i])}</span><span>${label}</span>${svg('<path d="M7 17 17 7M7 7h10v10"/>')}`;link.lastElementChild.classList.add('mnc-menu-arrow');link.onclick=()=>close();menu.append(link)});
- document.body.append(backdrop,menu);
- const items=()=>Array.from(menu.querySelectorAll('a'));
- function position(){const rect=trigger.getBoundingClientRect();menu.style.left=Math.max(20,Math.min(rect.left,innerWidth-292))+'px';menu.style.top=rect.bottom+16+'px'}
- let closeTimer;
- function close(){if(trigger.getAttribute('aria-expanded')!=='true')return;clearTimeout(closeTimer);const visual=getComputedStyle(menu);menu.style.setProperty('--mnc-exit-width',visual.width);menu.style.setProperty('--mnc-exit-radius',visual.borderRadius);menu.style.setProperty('--mnc-exit-transform',visual.transform);menu.style.setProperty('--mnc-exit-opacity',visual.opacity);menu.querySelectorAll('.mnc-menu-option>span:not(.mnc-menu-icon),.mnc-menu-arrow').forEach(label=>{const visible=getComputedStyle(label);label.style.setProperty('--mnc-label-opacity',visible.opacity);label.style.setProperty('--mnc-label-transform',visible.transform)});backdrop.style.setProperty('--mnc-dim-opacity',getComputedStyle(backdrop).opacity);trigger.setAttribute('aria-expanded','false');trigger.dataset.closing='true';menu.dataset.state='closed';menu.inert=true;backdrop.dataset.state='closed';document.body.classList.remove('mnc-navigation-open');document.body.classList.add('mnc-navigation-closing');trigger.focus();closeTimer=setTimeout(()=>{menu.hidden=true;backdrop.hidden=true;trigger.dataset.closing='false';document.body.classList.remove('mnc-navigation-closing')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:180)}
- function open(){clearTimeout(closeTimer);position();menu.hidden=false;menu.inert=false;menu.dataset.state='open';backdrop.hidden=false;backdrop.dataset.state='open';trigger.dataset.closing='false';trigger.setAttribute('aria-expanded','true');document.body.classList.remove('mnc-navigation-closing');document.body.classList.add('mnc-navigation-open');menu.focus()}
- trigger.onclick=()=>trigger.getAttribute('aria-expanded')==='true'?close():open();backdrop.onclick=close;
- trigger.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();open()}};
- menu.onkeydown=e=>{const links=items(),index=links.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Tab'){e.preventDefault();links[(index+(e.key==='ArrowUp'||e.shiftKey?-1:1)+links.length)%links.length]?.focus()}};
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();close()}});
- window.addEventListener('resize',()=>{if(!menu.hidden)position()});window.addEventListener('scroll',()=>{if(!menu.hidden)close()});window.addEventListener('scroll',()=>{document.body.classList.toggle('scrolled',scrollY>8)},{passive:true});document.body.classList.toggle('scrolled',scrollY>8);
-})();
+/* Menu MNC dihapus (2026-12-05): tautan GitHub kini tombol langsung di header. Hanya efek susut topbar saat scroll yang dipertahankan. */
+window.addEventListener('scroll',()=>{document.body.classList.toggle('scrolled',scrollY>8)},{passive:true});document.body.classList.toggle('scrolled',scrollY>8);
