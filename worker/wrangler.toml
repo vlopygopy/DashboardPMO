@@ -1,0 +1,8 @@
+name = "dashboardpmo-upload"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Secrets (set with `wrangler secret put`, never in this file):
+#   GITHUB_PAT         - fine-grained PAT, Contents: write, repo vlopygopy/DashboardPMO only
+#   SUPABASE_URL       - e.g. https://xxxxxxxxxxxx.supabase.co
+#   SUPABASE_ANON_KEY  - anon key of the same Supabase project (public key, stored as a secret anyway)
