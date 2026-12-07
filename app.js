@@ -28430,7 +28430,6 @@ window.pmoGithubStore = (() => {
           const failed = rows.find(a => a.id === id);
           const loaded = rows.find(a => a.id === candidate);
           fallbackInfo = { requested: id, loaded: candidate, requestedName: failed?.filename || id, loadedName: loaded?.filename || candidate, loadedAt: loaded?.uploadedAt || '' };
-          latestId = candidate;
         } else fallbackInfo = null;
         return data;
       } catch (e) { lastError = e; }
@@ -28735,7 +28734,7 @@ function reportChartSvg(chart, compact = false) {
 async function listArchives() {
   const rows = await window.pmoGithubStore.archives();
   const selected = state.archiveId;
-  $('archive-select').innerHTML = '<option value="">Data terbaru</option>' + rows.map(a=>`<option value="${escHtml(a.id)}">${escHtml(new Date(a.updatedAt).toLocaleDateString('id-ID') + ' · ' + a.filename)}</option>`).join('');
+  $('archive-select').innerHTML = '<option value="">Data terbaru</option>' + rows.map(a=>`<option value="${escHtml(a.id)}">${escHtml(new Date(a.updatedAt).toLocaleString('id-ID',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'}) + ' · ' + a.filename)}</option>`).join('');
   $('archive-select').value = selected;
 }
 async function selectArchive(id) {
@@ -28744,10 +28743,12 @@ async function selectArchive(id) {
     const data = await window.pmoGithubStore.read(id);
     if (!data) throw new Error('Arsip tidak ditemukan.');
     state.archiveId=window.pmoGithubStore.currentId(); applySaved(data);
+    $('archive-select').value = state.archiveId;
     const fallback = window.pmoGithubStore.lastFallback();
-    if (fallback) notify('Arsip "' + fallback.requestedName + '" tidak dapat dimuat; menampilkan arsip ' + fallback.loadedName + '.');
+    if (fallback) showError('Arsip "' + fallback.requestedName + '" tidak dapat dimuat; menampilkan arsip ' + fallback.loadedName + '.');
+    else showError('');
     state.filters={Project:[],Status:[],Type:[],PIC:[]};state.search='';$('task-search').value='';state.page=1;state.sort=null;
-    showError('');renderAll();
+    renderAll();
   } catch(e) { $('archive-select').value=state.archiveId;showError(e.message || 'Arsip GitHub tidak dapat dimuat.'); }
 }
 let localRevision = 0;
@@ -28827,6 +28828,37 @@ function orderedTasks() {
 }
 
 /* ---------- KPI ---------- */
+const ID_MONTHS={Januari:0,Februari:1,Maret:2,April:3,Mei:4,Juni:5,Juli:6,Agustus:7,September:8,Oktober:9,November:10,Desember:11};
+const EN_MONTHS={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+function parseFileDate(name){
+  const m=String(name||'').match(/(\d{1,2})\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})/);
+  if(!m) return null;
+  return new Date(+m[3],ID_MONTHS[m[2]],+m[1]);
+}
+function parseDueDate(value){
+  if(!value||value==='-') return null;
+  const m=String(value).trim().match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})/);
+  if(!m||!(m[2] in EN_MONTHS)) return null;
+  return new Date(+m[3],EN_MONTHS[m[2]],+m[1]);
+}
+function renderAttention(){
+  const ref=parseFileDate(state.filename)||new Date();
+  ref.setHours(0,0,0,0);
+  const overdue=state.tasks.filter(t=>t.Status!=='DONE').map(t=>({task:t,due:parseDueDate(t['Due Date'])})).filter(x=>x.due&&x.due<ref);
+  const counts={};
+  overdue.forEach(x=>{counts[x.task.PIC]=(counts[x.task.PIC]||0)+1;});
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const oldest=overdue.slice().sort((a,b)=>a.due-b.due)[0];
+  const per=ref.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  $('attention-num').innerHTML='<strong>'+overdue.length+'</strong> task terbuka sudah lewat tenggat';
+  let detail='Per '+per+'. ';
+  if(!overdue.length){detail+='Tidak ada task terbuka yang lewat tenggat.';}
+  else{
+    if(top.length) detail+='PIC terbanyak: '+top.map(([pic,n])=>pic+' ('+n+')').join(', ')+'. ';
+    if(oldest) detail+='Paling lama: '+oldest.task.Project+', '+oldest.due.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})+', '+oldest.task.PIC+'.';
+  }
+  $('attention-detail').textContent=detail;
+}
 function renderKpis(filtered) {
   const projects = uniqueSorted(filtered.map(t => t.Project));
   const done = filtered.filter(t => t.Status === 'DONE').length;
@@ -28843,6 +28875,7 @@ function renderKpis(filtered) {
     state.filters = { Project: [btn.dataset.project], Status: [], Type: [], PIC: [] };
     state.page = 1; $('project-popover').hidden = true; renderAll();
   }));
+  renderAttention();
 }
 
 /* ---------- Filter ---------- */
@@ -29081,7 +29114,7 @@ async function load() {
     if (local) {
       applySaved(local);
       const fallback = window.pmoGithubStore.lastFallback();
-      if (fallback) notify('Arsip terbaru tidak dapat dimuat; menampilkan arsip ' + fallback.loadedName + '.');
+      if (fallback) showError('Arsip terbaru tidak dapat dimuat; menampilkan arsip ' + fallback.loadedName + '.');
     }
     renderAll();
     await listArchives();
