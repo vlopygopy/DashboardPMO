@@ -28500,7 +28500,19 @@ window.pmoGithubStore = (() => {
     if (!session) throw new Error('Masuk sebagai Owner terlebih dahulu.');
     return workerRequest('/users', { action, ...(payload || {}) });
   }
-  return { read, archives, save, deleteArchives, login, logout, recoverPassword, initAuth, manageUsers, isOwner: () => (session?.user?.email || '').toLowerCase() === OWNER_EMAIL, isAdmin: () => Boolean(session), latestId: () => latestId, currentId: () => currentId, lastFallback: () => fallbackInfo };
+  async function readPicEmails() {
+    try {
+      const response = await fetch('config/pic-emails.json', { cache: 'no-store' });
+      if (!response.ok) return {};
+      const data = await response.json();
+      return (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+    } catch (e) { return {}; }
+  }
+  async function savePicEmails(emails) {
+    if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
+    return workerRequest('/pic-emails', { emails });
+  }
+  return { read, archives, save, deleteArchives, login, logout, recoverPassword, initAuth, manageUsers, readPicEmails, savePicEmails, isOwner: () => (session?.user?.email || '').toLowerCase() === OWNER_EMAIL, isAdmin: () => Boolean(session), latestId: () => latestId, currentId: () => currentId, lastFallback: () => fallbackInfo };
 })();
 ;
 /* ---------- Data proyek & wiki (untuk laporan PDF) ---------- */
@@ -28775,8 +28787,8 @@ function renderStorage() {
   else badge.hidden = true;
   $('btn-admin').textContent = admin ? 'Keluar Admin' : 'Masuk Admin';
   $('btn-users').hidden = !owner;
+  $('btn-pic-emails').hidden = !admin;
   $('manage-archives').hidden = !admin;
-  $('file-list').innerHTML=Object.values(state.files||{}).map(file=>`<a class="btn btn-secondary btn-sm" href="https://github.com/vlopygopy/DashboardPMO/blob/main/${encodeURI(file.path)}" target="_blank" rel="noopener noreferrer">${escHtml(file.name)} ↗</a>`).join('');
 }
 
 /* ---------- Laporan PDF ---------- */
@@ -28794,9 +28806,11 @@ const PALETTE=['chart-0','chart-1','chart-2','chart-3','chart-4'].map(cssToken);
 const STATUS_COLORS={DONE:cssToken('emerald'),'IN PROGRESS':cssToken('amber'),TODO:cssToken('cyan'),BACKLOG:cssToken('violet')};
 const formatNumber = n => new Intl.NumberFormat('id-ID').format(n);
 const uniqueSorted = values => [...new Set(values.filter(x => x && x !== '-'))].sort((a, b) => a.localeCompare(b, 'id'));
+const normalizePicName = name => String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const getPicEmail = name => state.picEmails[normalizePicName(name)] || '';
 
 const state = {
-  archiveId: '', tasks: [], filename: '', pivot: null, screenshots: [null, null], owner: '', files: {},
+  archiveId: '', tasks: [], filename: '', pivot: null, screenshots: [null, null], owner: '', files: {}, picEmails: {},
   search: '', filters: { Project: [], Status: [], Type: [], PIC: [] },
   sort: null, ascending: true, page: 1,
 };
@@ -29349,6 +29363,69 @@ $('users-form').onsubmit=async e=>{
   finally{$('users-submit').disabled=false;}
 };
 
+/* ---------- Pengaturan Email PIC (khusus admin) ---------- */
+function picEmailRows() {
+  const counts = {};
+  for (const t of state.tasks) {
+    const pic = (t.PIC || '').trim();
+    if (!pic || pic === '-') continue;
+    counts[pic] = (counts[pic] || 0) + 1;
+  }
+  const names = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'id'));
+  const extra = Object.keys(state.picEmails).filter(k => !names.some(n => normalizePicName(n) === k)).sort((a, b) => a.localeCompare(b, 'id'));
+  return { names, counts, extra };
+}
+function renderPicEmails() {
+  const { names, counts, extra } = picEmailRows();
+  const box = $('pic-emails-list');
+  const row = (name, email, count) => `<div class="pic-email-row"><div class="pic-email-name"><strong>${escHtml(name)}</strong><small>${count ? count + ' task' : 'PIC tambahan'}</small></div><input class="search-field pic-email-input" type="email" data-pic="${escHtml(name)}" value="${escHtml(email)}" placeholder="email@contoh.com" autocomplete="off"></div>`;
+  box.innerHTML = names.map(n => row(n, getPicEmail(n), counts[n])).join('') + extra.map(k => row(k, state.picEmails[k], 0)).join('');
+  if (!names.length && !extra.length) box.innerHTML = '<p class="muted">Belum ada PIC pada data yang dimuat. Tambah PIC di bawah ini.</p>';
+}
+$('btn-pic-emails').onclick = async () => {
+  if (!window.pmoGithubStore.isAdmin()) return;
+  $('pic-emails-error').textContent = '';
+  $('pic-emails-dialog').showModal();
+  try { state.picEmails = await window.pmoGithubStore.readPicEmails(); } catch (e) { state.picEmails = state.picEmails || {}; }
+  renderPicEmails();
+};
+$('pic-emails-close').onclick = () => $('pic-emails-dialog').close();
+$('pic-emails-add').onclick = () => {
+  const nameInput = $('pic-emails-new-name'), emailInput = $('pic-emails-new-email'), error = $('pic-emails-error');
+  const name = nameInput.value.trim();
+  const email = emailInput.value.trim().toLowerCase();
+  if (!name) { error.textContent = 'Isi nama PIC dulu.'; nameInput.focus(); return; }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { error.textContent = 'Email tidak valid.'; emailInput.focus(); return; }
+  const key = normalizePicName(name);
+  if (Object.keys(state.picEmails).some(k => normalizePicName(k) === key) || Object.keys(picEmailRows().counts).some(n => normalizePicName(n) === key)) { error.textContent = 'PIC ' + name + ' sudah ada di daftar (nama tidak membedakan huruf besar/kecil).'; return; }
+  state.picEmails[key] = email;
+  nameInput.value = ''; emailInput.value = ''; error.textContent = '';
+  renderPicEmails();
+};
+$('pic-emails-save').onclick = async () => {
+  const error = $('pic-emails-error');
+  const emails = {};
+  let invalid = '';
+  document.querySelectorAll('#pic-emails-list .pic-email-input').forEach(input => {
+    const name = normalizePicName(input.dataset.pic);
+    const email = input.value.trim().toLowerCase();
+    if (!name || !email) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { invalid = email; return; }
+    emails[name] = email;
+  });
+  if (invalid) { error.textContent = 'Email tidak valid: ' + invalid; return; }
+  const btn = $('pic-emails-save');
+  btn.disabled = true; error.textContent = 'Menyimpan…';
+  try {
+    const result = await window.pmoGithubStore.savePicEmails(emails);
+    state.picEmails = emails;
+    notify('Email PIC disimpan (' + (result.saved ?? Object.keys(emails).length) + ' PIC).');
+    $('pic-emails-dialog').close();
+  } catch (err) {
+    error.textContent = err.message || 'Email PIC gagal disimpan.';
+  } finally { btn.disabled = false; }
+};
+
 /* ---------- Mulai ---------- */
 $('btn-admin').onclick=async()=>{
  if(window.pmoGithubStore.isAdmin()){await window.pmoGithubStore.logout();renderAll();return;}
@@ -29395,6 +29472,7 @@ $('admin-form').onsubmit=async e=>{
 bindEvents();
 renderAll();
 load();
+window.pmoGithubStore.readPicEmails().then(m => { state.picEmails = m; }).catch(() => {});
 window.pmoGithubStore.initAuth().then(()=>{renderAll();}).catch(()=>{});
 
 

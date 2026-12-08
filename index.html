@@ -24,13 +24,12 @@
         <div><h1>Project Monitoring Dashboard</h1><p>Update mingguan tim IT Corporate Application, MNC</p></div>
       </div>
       <div class="top-actions">
-        <a class="btn btn-ghost btn-sm top-link" href="https://github.com/vlopygopy/DashboardPMO/tree/main/uploads" target="_blank" rel="noopener">Folder GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
-        <a class="btn btn-ghost btn-sm top-link" href="https://github.com/vlopygopy/DashboardPMO" target="_blank" rel="noopener">Repo GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
-        <button class="btn btn-secondary btn-sm" id="btn-admin" type="button">Masuk Admin</button>
         <button class="btn btn-secondary btn-sm" id="btn-users" type="button" hidden>Kelola Pengguna</button>
         <span class="data-badge" id="data-badge" title="Belum ada file">Data: Belum ada file</span>
         <button class="btn btn-secondary btn-sm" id="btn-clear" type="button">Kelola Arsip Lama</button>
         <span class="data-badge" id="owner-badge" title=""></span>
+        <button class="btn btn-secondary btn-sm" id="btn-pic-emails" type="button" hidden>Pengaturan Email PIC</button>
+        <button class="btn btn-secondary btn-sm" id="btn-admin" type="button">Masuk Admin</button>
       </div>
     </div>
   </header>
@@ -54,7 +53,6 @@
       <div class="section-head"><h2 class="section-title">Folder Unggahan GitHub</h2><button class="btn btn-secondary btn-sm" id="manage-archives" hidden>Kelola Arsip</button><span class="data-badge" id="archive-status">Data terbaru</span></div>
       <label for="archive-select">Pilih data mingguan</label>
       <select id="archive-select" class="search-field"><option value="">Data terbaru</option></select>
-      <div id="file-list" class="table-actions"></div>
     </section>
 
   <section class="attention" aria-label="Task yang perlu perhatian">
@@ -175,6 +173,7 @@
 <dialog id="export-dialog" class="export-dialog"><div class="progress-head"><span id="export-spinner" class="spinner"></span><strong id="export-percent">0%</strong></div><h2 id="export-title">Menyiapkan Export</h2><p id="export-stage" aria-live="polite"></p><progress id="export-meter" value="0" max="100" aria-label="Progres Export"></progress><div class="dialog-actions"><button id="export-close" class="btn btn-secondary" hidden>Selesai</button><button id="export-download" class="btn btn-primary" hidden>Unduh PPT</button></div></dialog>
 <dialog id="archive-dialog" class="archive-dialog"><h2>Kelola Arsip Mingguan</h2><div id="archive-list"></div><div class="dialog-actions"><button id="archive-close" class="btn btn-secondary">Batal</button><button id="archive-delete" type="button" class="btn btn-primary">Hapus Terpilih</button></div></dialog>
 <dialog id="users-dialog" class="archive-dialog"><h2>Kelola Pengguna</h2><p class="muted">Akun Admin dapat mengunggah dan menghapus arsip. Owner adalah yussacks@gmail.com dan tidak dapat dihapus.</p><div id="users-list"></div><form id="users-form"><label for="users-email">Email Admin baru</label><input id="users-email" class="search-field" type="email" autocomplete="off" required><label for="users-password">Kata sandi awal (minimal 8 karakter)</label><span class="password-field"><input id="users-password" class="search-field" type="password" autocomplete="new-password" required><button id="users-password-toggle" class="password-toggle" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></span><p id="users-error" role="status" aria-live="polite" class="muted"></p><div class="dialog-actions"><button id="users-close" type="button" class="btn btn-secondary">Tutup</button><button id="users-submit" type="submit" class="btn btn-primary">Buat Akun Admin</button></div></form></dialog>
+<dialog id="pic-emails-dialog" class="archive-dialog"><h2>Pengaturan Email PIC</h2><p class="muted">Atur email tiap PIC untuk pengingat task overdue. Nama dicocokkan tanpa memperhatikan huruf besar/kecil dan spasi berlebih, jadi Dedik, dedik, dan DedIk dianggap PIC yang sama. Daftar di bawah diambil dari PIC pada data yang sedang dimuat.</p><div id="pic-emails-list"></div><div class="pic-email-add"><input id="pic-emails-new-name" class="search-field" type="text" placeholder="Nama PIC" autocomplete="off"><input id="pic-emails-new-email" class="search-field" type="email" placeholder="email@contoh.com" autocomplete="off"><button id="pic-emails-add" type="button" class="btn btn-secondary">Tambah PIC</button></div><p id="pic-emails-error" role="status" aria-live="polite" class="muted"></p><div class="dialog-actions"><button id="pic-emails-close" type="button" class="btn btn-secondary">Tutup</button><button id="pic-emails-save" type="button" class="btn btn-primary">Simpan</button></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
