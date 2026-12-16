@@ -28448,7 +28448,17 @@ window.pmoGithubStore = (() => {
     const response = await fetch(WORKER_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(body), signal: AbortSignal.timeout(90000) });
     let result;
     try { result = await response.json(); } catch { throw new Error('Worker tidak menjawab dengan benar.'); }
-    if (!response.ok) { if (response.status === 401 || response.status === 403) session = null; throw new Error(result.error || ('Worker gagal (' + response.status + ').')); }
+    if (!response.ok) {
+      if (response.status === 401) {
+        // Token basi: sesi di UI masih terlihat login padahal server menolak.
+        // Bersihkan sesi dan segarkan header supaya tombol berubah jadi
+        // "Masuk Admin" dan pengguna tahu harus login ulang.
+        session = null;
+        if (typeof renderStorage === 'function') renderStorage();
+        throw new Error('Sesi login sudah kedaluwarsa. Masuk sebagai admin lagi.');
+      }
+      throw new Error(result.error || ('Worker gagal (' + response.status + ').'));
+    }
     return result;
   }
   let saveInFlight = null;
@@ -29384,7 +29394,7 @@ $('archive-delete').onclick=async()=>{
   const count=await window.pmoGithubStore.deleteArchives(ids);
   if(ids.includes(state.archiveId)){state.archiveId='';await load();}else await listArchives();
   $('archive-dialog').close();notify(`${count} arsip GitHub berhasil dihapus`);
- } catch(e){showError('Arsip lokal gagal dihapus. Coba lagi.');}
+ } catch(e){showError('Gagal menghapus arsip: ' + (e.message || 'Coba lagi.'));}
  finally{$('archive-delete').disabled=false;}
 };
 
