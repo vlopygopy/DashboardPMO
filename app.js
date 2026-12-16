@@ -28826,6 +28826,7 @@ function renderStorage() {
   $('btn-admin').textContent = admin ? 'Keluar Admin' : 'Masuk Admin';
   $('btn-users').hidden = !owner;
   $('btn-pic-emails').hidden = !admin;
+  $('settings-wrap').hidden = !admin;
   $('manage-archives').hidden = !admin;
 }
 
@@ -28845,6 +28846,18 @@ const STATUS_COLORS={DONE:cssToken('emerald'),'IN PROGRESS':cssToken('amber'),TO
 const formatNumber = n => new Intl.NumberFormat('id-ID').format(n);
 const uniqueSorted = values => [...new Set(values.filter(x => x && x !== '-'))].sort((a, b) => a.localeCompare(b, 'id'));
 const normalizePicName = name => String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+/* Tanggal dari nama file Excel mingguan, mis.
+   Todo_FollowUp_Weekly_Update_15_Desember_2026.xlsx -> "15 Desember 2026".
+   Mengembalikan '' bila tidak ada tanggal yang terbaca. */
+const MONTHS_ID = {januari:0,jan:0,februari:1,feb:1,maret:2,mar:2,april:3,apr:3,mei:4,juni:5,jun:5,juli:6,jul:6,agustus:7,agu:7,ags:7,september:8,sept:8,sep:8,oktober:9,okt:9,november:10,nov:10,desember:11,des:11};
+const MONTH_NAMES_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function filenameDateLabel(filename) {
+  const m = String(filename || '').match(/(?<!\d)(\d{1,2})[\s_-]+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember|Jan|Feb|Mar|Apr|Jun|Jul|Agu|Ags|Sept|Sep|Okt|Nov|Des)[\s_-]+(\d{4})(?!\d)/i);
+  if (!m) return '';
+  const day = Number(m[1]);
+  if (day < 1 || day > 31) return '';
+  return day + ' ' + MONTH_NAMES_ID[MONTHS_ID[m[2].toLowerCase()]] + ' ' + m[3];
+}
 const getPicEmail = name => state.picEmails[normalizePicName(name)] || '';
 
 const state = {
@@ -29134,7 +29147,7 @@ function renderTable(ordered) {
 function renderAll() {
   const filtered = filteredTasks();
   const ordered = orderedTasks();
-  $('data-badge').textContent = `Data: ${state.filename || 'Belum ada file'}`;
+  $('data-badge').textContent = `Data: ${filenameDateLabel(state.filename) || state.filename || 'Belum ada file'}`;
   $('data-badge').title = state.filename || 'Belum ada file';
   $('owner-badge').textContent = `Last update: ${state.owner || 'Belum ada update'}`;
   $('owner-badge').title = `Last update: ${state.owner || 'Belum ada update'}`;
@@ -29531,6 +29544,30 @@ $('pic-emails-list').addEventListener('click', async e => {
   }
 });
 $('pic-emails-close').onclick = () => $('pic-emails-dialog').close();
+
+/* ---------- Menu Pengaturan (Email PIC + Kelola Pengguna) ----------
+   Item menu adalah tombol lama itu sendiri (btn-pic-emails, btn-users),
+   jadi handler dialog dan aturan visibilitas per peran tidak berubah. */
+const settingsBtn = $('btn-settings'), settingsMenu = $('settings-menu');
+function closeSettingsMenu() {
+  if (settingsMenu.hidden) return;
+  settingsMenu.hidden = true;
+  settingsBtn.setAttribute('aria-expanded', 'false');
+}
+settingsBtn.onclick = () => {
+  const open = settingsMenu.hidden;
+  settingsMenu.hidden = !open;
+  settingsBtn.setAttribute('aria-expanded', String(open));
+};
+settingsMenu.addEventListener('click', e => {
+  if (e.target.closest('.menu-item')) closeSettingsMenu();
+});
+document.addEventListener('click', e => {
+  if (!settingsMenu.hidden && !$('settings-wrap').contains(e.target)) closeSettingsMenu();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !settingsMenu.hidden) { closeSettingsMenu(); settingsBtn.focus(); }
+});
 $('pic-emails-add').onclick = () => {
   const nameInput = $('pic-emails-new-name'), emailInput = $('pic-emails-new-email'), error = $('pic-emails-error');
   const name = nameInput.value.trim();

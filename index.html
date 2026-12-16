@@ -24,11 +24,28 @@
         <div><h1>Project Monitoring Dashboard</h1><p>Update mingguan tim IT Corporate Application, MNC</p></div>
       </div>
       <div class="top-actions">
-        <button class="btn btn-secondary btn-sm" id="btn-users" type="button" hidden>Kelola Pengguna</button>
         <span class="data-badge" id="data-badge" title="Belum ada file">Data: Belum ada file</span>
         <button class="btn btn-secondary btn-sm" id="btn-clear" type="button">Kelola Arsip Lama</button>
         <span class="data-badge" id="owner-badge" title=""></span>
-        <button class="btn btn-secondary btn-sm" id="btn-pic-emails" type="button" hidden>Pengaturan Email PIC</button>
+        <div class="settings-wrap" id="settings-wrap" hidden>
+          <button class="btn btn-secondary btn-sm btn-settings" id="btn-settings" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="settings-menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            Pengaturan
+            <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="settings-menu" id="settings-menu" role="menu" aria-label="Menu Pengaturan" hidden>
+            <button class="menu-item" id="btn-pic-emails" type="button" role="menuitem" hidden>
+              <span class="menu-icon mail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
+              <span class="menu-text"><strong>Pengaturan Email PIC</strong><small>Alamat email dan test kirim ke PIC</small></span>
+              <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+            <button class="menu-item" id="btn-users" type="button" role="menuitem" hidden>
+              <span class="menu-icon users"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 19.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><path d="M15.5 5.2a3.4 3.4 0 0 1 0 5.9M17.8 15.3c1.5.7 2.4 2 2.7 4.2"/></svg></span>
+              <span class="menu-text"><strong>Kelola Pengguna</strong><small>Buat dan kelola akun admin</small></span>
+              <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
         <button class="btn btn-secondary btn-sm" id="btn-admin" type="button">Masuk Admin</button>
       </div>
     </div>
