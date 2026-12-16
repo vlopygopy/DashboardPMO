@@ -28397,6 +28397,8 @@ window.pmoGithubStore = (() => {
   let supabase = null;
   if (supabaseConfigured && window.supabase) supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
   let session = null;
+  let recoveryPending = false;
+  let recoveryHandler = null;
   let currentId = '';
   let latestId = '';
   let manifestCache = null;
@@ -28500,11 +28502,27 @@ window.pmoGithubStore = (() => {
     if (error) throw new Error(error.message || 'Tautan reset belum dapat dikirim.');
     return { message: 'Tautan reset sudah dikirim ke ' + email + '.' };
   }
+  async function updatePassword(password) {
+    if (!supabase) throw new Error('Pustaka Supabase tidak dapat dimuat. Periksa koneksi internet.');
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw new Error(error.message || 'Kata sandi gagal diubah.');
+    recoveryPending = false;
+  }
   async function initAuth() {
     if (!supabase) return;
+    // Berlangganan dulu sebelum getSession supaya event PASSWORD_RECOVERY
+    // dari tautan reset di email tidak terlewat. Tanpa ini, tautan reset
+    // hanya membuat pengguna langsung login tanpa sempat mengganti kata sandi.
+    supabase.auth.onAuthStateChange((event, next) => {
+      session = next;
+      if (event === 'PASSWORD_RECOVERY') {
+        recoveryPending = true;
+        if (recoveryHandler) recoveryHandler();
+      }
+    });
     const { data } = await supabase.auth.getSession();
     session = data.session || null;
-    supabase.auth.onAuthStateChange((_event, next) => { session = next; });
+    if (session && /type=recovery/.test(location.hash)) recoveryPending = true;
   }
   async function manageUsers(action, payload) {
     if (!session) throw new Error('Masuk sebagai Owner terlebih dahulu.');
@@ -28522,7 +28540,7 @@ window.pmoGithubStore = (() => {
     if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
     return workerRequest('/pic-emails', { emails });
   }
-  return { read, archives, save, deleteArchives, login, logout, recoverPassword, initAuth, manageUsers, readPicEmails, savePicEmails, isOwner: () => (session?.user?.email || '').toLowerCase() === OWNER_EMAIL, isAdmin: () => Boolean(session), latestId: () => latestId, currentId: () => currentId, lastFallback: () => fallbackInfo };
+  return { read, archives, save, deleteArchives, login, logout, recoverPassword, updatePassword, initAuth, manageUsers, readPicEmails, savePicEmails, isRecovery: () => recoveryPending, onRecovery: (fn) => { recoveryHandler = fn; }, isOwner: () => (session?.user?.email || '').toLowerCase() === OWNER_EMAIL, isAdmin: () => Boolean(session), latestId: () => latestId, currentId: () => currentId, lastFallback: () => fallbackInfo };
 })();
 ;
 /* ---------- Data proyek & wiki (untuk laporan PDF) ---------- */
@@ -29562,11 +29580,45 @@ $('admin-form').onsubmit=async e=>{
  catch(error){$('admin-password').value='';$('admin-error').textContent=error.message;}
  finally{$('admin-submit').disabled=false;}
 };
+function openRecoveryDialog(){
+  $('recovery-password').value='';$('recovery-confirm').value='';$('recovery-error').textContent='';
+  const toggle=$('recovery-password-toggle');toggle.setAttribute('aria-pressed','false');toggle.setAttribute('aria-label','Tampilkan kata sandi');toggle.innerHTML=EYE_SVG;
+  $('recovery-password').type='password';
+  if(!$('recovery-dialog').open)$('recovery-dialog').showModal();
+  $('recovery-password').focus();
+}
+$('recovery-password-toggle').onclick=()=>{
+  const input=$('recovery-password');
+  const show=input.type==='password';
+  input.type=show?'text':'password';
+  const btn=$('recovery-password-toggle');
+  btn.setAttribute('aria-pressed',String(show));
+  btn.setAttribute('aria-label',show?'Sembunyikan kata sandi':'Tampilkan kata sandi');
+  btn.innerHTML=show?EYE_OFF_SVG:EYE_SVG;
+  input.focus();
+};
+$('recovery-close').onclick=()=>$('recovery-dialog').close();
+$('recovery-form').onsubmit=async e=>{
+ e.preventDefault();
+ const password=$('recovery-password').value;
+ if(password.length<8){$('recovery-error').textContent='Kata sandi minimal 8 karakter.';$('recovery-password').focus();return;}
+ if(password!==$('recovery-confirm').value){$('recovery-error').textContent='Kata sandi baru dan ulangannya tidak sama.';$('recovery-confirm').focus();return;}
+ $('recovery-submit').disabled=true;$('recovery-error').textContent='';
+ try{
+   await window.pmoGithubStore.updatePassword(password);
+   $('recovery-password').value='';$('recovery-confirm').value='';
+   $('recovery-dialog').close();
+   history.replaceState(null,'',location.pathname+location.search);
+   renderAll();notify('Kata sandi berhasil diubah. Kamu tetap masuk sebagai admin.');
+ }catch(error){$('recovery-error').textContent=error.message;}
+ finally{$('recovery-submit').disabled=false;}
+};
+window.pmoGithubStore.onRecovery(()=>{renderAll();openRecoveryDialog();});
 bindEvents();
 renderAll();
 load();
 window.pmoGithubStore.readPicEmails().then(m => { state.picEmails = m; }).catch(() => {});
-window.pmoGithubStore.initAuth().then(()=>{renderAll();}).catch(()=>{});
+window.pmoGithubStore.initAuth().then(()=>{renderAll();if(window.pmoGithubStore.isRecovery())openRecoveryDialog();}).catch(()=>{});
 
 
 ;
