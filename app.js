@@ -28484,10 +28484,16 @@ window.pmoGithubStore = (() => {
     await archives();
     return result.count || 0;
   }
+  // Login cukup pakai alias: "julianto.ardiyansah" dianggap
+  // "julianto.ardiyansah@mncgroup.com". Email lengkap tetap dipakai apa adanya.
+  function expandEmail(value) {
+    const email = String(value || '').trim().toLowerCase();
+    return email && !email.includes('@') ? email + '@mncgroup.com' : email;
+  }
   async function login(email, password) {
     if (!supabaseConfigured) throw new Error('Supabase belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di config.js.');
     if (!supabase) throw new Error('Pustaka Supabase tidak dapat dimuat. Periksa koneksi internet.');
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email: expandEmail(email), password });
     if (error) throw new Error(error.message || 'Login gagal.');
     session = data.session;
   }
@@ -28498,7 +28504,7 @@ window.pmoGithubStore = (() => {
   async function recoverPassword(email) {
     if (!supabaseConfigured) throw new Error('Supabase belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di config.js.');
     if (!supabase) throw new Error('Pustaka Supabase tidak dapat dimuat. Periksa koneksi internet.');
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    const { error } = await supabase.auth.resetPasswordForEmail(expandEmail(email), { redirectTo: location.origin + location.pathname });
     if (error) throw new Error(error.message || 'Tautan reset belum dapat dikirim.');
     return { message: 'Tautan reset sudah dikirim ke ' + email + '.' };
   }
@@ -28540,7 +28546,11 @@ window.pmoGithubStore = (() => {
     if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
     return workerRequest('/pic-emails', { emails });
   }
-  return { read, archives, save, deleteArchives, login, logout, recoverPassword, updatePassword, initAuth, manageUsers, readPicEmails, savePicEmails, isRecovery: () => recoveryPending, onRecovery: (fn) => { recoveryHandler = fn; }, isOwner: () => (session?.user?.email || '').toLowerCase() === OWNER_EMAIL, isAdmin: () => Boolean(session), latestId: () => latestId, currentId: () => currentId, lastFallback: () => fallbackInfo };
+  async function testEmail(to, name) {
+    if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
+    return workerRequest('/test-email', { to, name });
+  }
+  return { read, archives, save, deleteArchives, login, logout, recoverPassword, updatePassword, initAuth, manageUsers, readPicEmails, savePicEmails, testEmail, expandEmail, isRecovery: () => recoveryPending, onRecovery: (fn) => { recoveryHandler = fn; }, isOwner: () => (session?.user?.email || '').toLowerCase() === OWNER_EMAIL, isAdmin: () => Boolean(session), latestId: () => latestId, currentId: () => currentId, lastFallback: () => fallbackInfo };
 })();
 ;
 /* ---------- Data proyek & wiki (untuk laporan PDF) ---------- */
@@ -29455,7 +29465,7 @@ $('btn-users').onclick=async()=>{
 $('users-close').onclick=()=>$('users-dialog').close();
 $('users-form').onsubmit=async e=>{
   e.preventDefault();
-  const email=$('users-email').value.trim();
+  const email=window.pmoGithubStore.expandEmail($('users-email').value);
   const password=$('users-password').value;
   const error=$('users-error');
   if(password.length<8){error.textContent='Kata sandi minimal 8 karakter.';return;}
@@ -29489,7 +29499,7 @@ function picEmailRows() {
 function renderPicEmails() {
   const { names, counts, extra } = picEmailRows();
   const box = $('pic-emails-list');
-  const row = (name, email, count) => `<div class="pic-email-row"><div class="pic-email-name"><strong>${escHtml(name)}</strong><small>${count ? count + ' task' : 'PIC tambahan'}</small></div><input class="search-field pic-email-input" type="email" data-pic="${escHtml(name)}" value="${escHtml(email)}" placeholder="email@contoh.com" autocomplete="off"></div>`;
+  const row = (name, email, count) => `<div class="pic-email-row"><div class="pic-email-name"><strong>${escHtml(name)}</strong><small>${count ? count + ' task' : 'PIC tambahan'}</small></div><input class="search-field pic-email-input" type="email" data-pic="${escHtml(name)}" value="${escHtml(email)}" placeholder="email@contoh.com" autocomplete="off"><button type="button" class="btn btn-secondary pic-email-test" data-pic="${escHtml(name)}">Test Kirim Email</button></div>`;
   box.innerHTML = names.map(n => row(n, getPicEmail(n), counts[n])).join('') + extra.map(k => row(k, state.picEmails[k], 0)).join('');
   if (!names.length && !extra.length) box.innerHTML = '<p class="muted">Belum ada PIC pada data yang dimuat. Tambah PIC di bawah ini.</p>';
 }
@@ -29500,6 +29510,26 @@ $('btn-pic-emails').onclick = async () => {
   try { state.picEmails = await window.pmoGithubStore.readPicEmails(); } catch (e) { state.picEmails = state.picEmails || {}; }
   renderPicEmails();
 };
+$('pic-emails-list').addEventListener('click', async e => {
+  const btn = e.target.closest('.pic-email-test');
+  if (!btn || btn.disabled) return;
+  const row = btn.closest('.pic-email-row');
+  const input = row ? row.querySelector('.pic-email-input') : null;
+  const email = input ? input.value.trim().toLowerCase() : '';
+  const error = $('pic-emails-error');
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { error.textContent = 'Isi email ' + btn.dataset.pic + ' yang valid dulu sebelum test.'; if (input) input.focus(); return; }
+  btn.disabled = true; btn.textContent = 'Mengirim…'; error.textContent = '';
+  try {
+    await window.pmoGithubStore.testEmail(email, btn.dataset.pic);
+    btn.textContent = 'Terkirim ✓';
+    notify('Email test terkirim ke ' + email + '.');
+  } catch (err) {
+    btn.textContent = 'Test Kirim Email';
+    error.textContent = err.message || 'Email test gagal dikirim.';
+  } finally {
+    setTimeout(() => { btn.disabled = false; if (btn.textContent === 'Terkirim ✓') btn.textContent = 'Test Kirim Email'; }, 3000);
+  }
+});
 $('pic-emails-close').onclick = () => $('pic-emails-dialog').close();
 $('pic-emails-add').onclick = () => {
   const nameInput = $('pic-emails-new-name'), emailInput = $('pic-emails-new-email'), error = $('pic-emails-error');

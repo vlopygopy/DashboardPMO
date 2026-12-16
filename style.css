@@ -352,11 +352,12 @@ body.scrolled .topbar-inner{min-height:64px;padding-top:8px;padding-bottom:8px}
 
 
 /* Pengaturan Email PIC (dialog khusus admin) */
-.pic-email-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
-.pic-email-name{flex:1;min-width:0}
+.pic-email-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border)}
+.pic-email-name{flex:1 1 140px;min-width:0}
 .pic-email-name strong{display:block;overflow-wrap:anywhere}
 .pic-email-name small{display:block;color:var(--muted-foreground);margin-top:2px}
-.pic-email-input{flex:1;min-width:160px}
+.pic-email-input{flex:1 1 180px;min-width:160px}
+.pic-email-test{flex:0 0 auto;white-space:nowrap}
 .pic-email-add{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .pic-email-add .search-field{flex:1;min-width:140px}
 
