@@ -7,6 +7,10 @@
      SUPABASE_ANON_KEY  - anon key project Supabase yang sama
      SUPABASE_SERVICE_ROLE_KEY - service_role key project Supabase
                           (hanya untuk /users; jangan dibagikan)
+     BREVO_API_KEY      - API key Brevo (xkeysib-...) untuk
+                          /test-email; pengirim harus terverifikasi
+                          di Brevo (BREVO_SENDER_EMAIL, opsional,
+                          default yussacks@gmail.com)
    Endpoint:
      POST /upload  {kind, filename, content, data, id?}
      POST /archive {action:'delete', ids:[...]}
@@ -19,6 +23,10 @@
                    config/pic-emails.json. Nama dinormalisasi
                    (huruf kecil, spasi tunggal) agar Dedik, dedik
                    dan DedIk dianggap PIC yang sama.
+     POST /test-email {to, name?}
+                   Admin/Owner. Kirim satu email test ke alamat
+                   PIC lewat Brevo untuk memastikan alamatnya
+                   benar dan bisa menerima email.
    Keduanya butuh header Authorization: Bearer <token Supabase>.
    Role: email yussacks@gmail.com adalah Owner, user Supabase lain
    yang terverifikasi adalah Admin. Pengunjung tanpa token ditolak. */
@@ -197,6 +205,37 @@ async function handlePicEmails(body, env, user) {
   return json({ saved: Object.keys(map).length });
 }
 
+async function handleTestEmail(body, env, user) {
+  if (!user) return json({ error: 'Masuk sebagai admin terlebih dahulu.' }, 401);
+  const to = body && typeof body.to === 'string' ? body.to.trim().toLowerCase() : '';
+  const name = body && typeof body.name === 'string' ? body.name.trim().slice(0, 100) : '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return json({ error: 'Alamat email tujuan tidak valid.' }, 400);
+  if (!env.BREVO_API_KEY) {
+    return json({ error: 'Layanan email belum dikonfigurasi. Isi secret BREVO_API_KEY di Worker dan verifikasi pengirim di Brevo.' }, 500);
+  }
+  const senderEmail = (env.BREVO_SENDER_EMAIL || OWNER_EMAIL).trim().toLowerCase();
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      sender: { name: 'DashboardPMO', email: senderEmail },
+      replyTo: { email: senderEmail },
+      to: [{ email: to, ...(name ? { name } : {}) }],
+      subject: '[Test] Email DashboardPMO',
+      textContent: 'Dear ' + (name || 'Bapak/Ibu') + ',\n\n' +
+        'Ini email test dari DashboardPMO untuk memastikan alamat email ini benar dan bisa menerima email pengingat task overdue.\n\n' +
+        'Tidak perlu membalas email ini.\n\n' +
+        'Atas bantuan dan kerjasamanya saya ucapkan terimakasih.',
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const detail = data && data.message ? data.message : ('Brevo menolak (' + res.status + ').');
+    return json({ error: 'Email test gagal dikirim: ' + detail }, 502);
+  }
+  return json({ sent: true, to });
+}
+
 async function sbAdmin(path, method, body, env) {
   const base = env.SUPABASE_URL.replace(/\/$/, '');
   const res = await fetch(base + '/auth/v1/admin' + path, {
@@ -285,6 +324,7 @@ export default {
       if (url.pathname === '/archive') return await handleDelete(body, env);
       if (url.pathname === '/users') return await handleUsers(body, env, user);
       if (url.pathname === '/pic-emails') return await handlePicEmails(body, env, user);
+      if (url.pathname === '/test-email') return await handleTestEmail(body, env, user);
       return json({ error: 'Endpoint tidak dikenal.' }, 404);
     } catch (e) {
       return json({ error: e.message || 'Worker gagal.' }, 500);
