@@ -28870,8 +28870,27 @@ const $ = id => document.getElementById(id);
 
 function showError(message) {
   const box = $('error-box');
-  if (message) { box.textContent = message; box.hidden = false; }
-  else { box.hidden = true; }
+  if (!message) {
+    if (box.hidePopover && box.matches(':popover-open')) box.hidePopover();
+    box.hidden = true;
+    return;
+  }
+  const icon = document.createElement('span');
+  icon.className = 'error-icon'; icon.setAttribute('aria-hidden', 'true'); icon.textContent = '!';
+  const text = document.createElement('span');
+  text.className = 'error-text'; text.textContent = message;
+  const close = document.createElement('button');
+  close.type = 'button'; close.className = 'error-close';
+  close.setAttribute('aria-label', 'Tutup notifikasi error'); close.textContent = '×';
+  close.onclick = () => showError('');
+  box.replaceChildren(icon, text, close);
+  box.hidden = false;
+  /* Popover manual menaruh error di top layer, jadi tetap di atas
+     dialog modal; tanpa dukungan popover, posisi fixed tengah dari
+     CSS yang bekerja. */
+  if (box.showPopover && !box.matches(':popover-open')) {
+    try { box.showPopover(); } catch { /* abaikan, CSS fixed tetap tampil */ }
+  }
 }
 
 function filteredTasks() {
