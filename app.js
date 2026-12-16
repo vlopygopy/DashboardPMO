@@ -28817,6 +28817,7 @@ async function saveLocal(fields, file, kind) {
 const saveUploadedTasks = (filename, tasks, file) => saveLocal({filename, tasks}, file, 'weekly');
 const savePivot = (pivot, file) => saveLocal({pivot}, file, 'pivot');
 const saveScreenshots = (screenshots, file, index) => saveLocal({screenshots}, file, 'screenshot'+(index+1));
+let lastShotAdmin = null;
 function renderStorage() {
   const owner = window.pmoGithubStore.isOwner();
   const admin = window.pmoGithubStore.isAdmin();
@@ -28828,6 +28829,11 @@ function renderStorage() {
   $('btn-pic-emails').hidden = !admin;
   $('settings-wrap').hidden = !admin;
   $('manage-archives').hidden = !admin;
+  /* Non-admin hanya melihat hasil unggahan: tombol unggah Odoo
+     disembunyikan dan judul screenshot tanpa kata "Unggah". */
+  $('btn-pivot').hidden = !admin;
+  $('shot-section-title').textContent = admin ? 'Unggah Screenshot untuk Lampiran Hasil Export' : 'Screenshot untuk Lampiran Hasil Export';
+  if (lastShotAdmin !== admin) { lastShotAdmin = admin; renderScreenshots(); }
 }
 
 /* ---------- Laporan PDF ---------- */
@@ -29051,6 +29057,19 @@ function emptyChartConfig() {
 
 /* ---------- Screenshot Helpdesk ---------- */
 function renderScreenshots() {
+  /* Tamu/non-admin: hanya hasil screenshot, tanpa kontrol unggah,
+     drop zone, atau prompt unggah. Slot kosong tampil sebagai
+     keadaan kosong yang rapi. */
+  if (!window.pmoGithubStore.isAdmin()) {
+    $('shot-grid').innerHTML = state.screenshots.map((image, index) => `
+    <article class="generated-diagram">
+      <header class="generated-diagram-head"><div><span class="diagram-number">0${index + 1}</span><h3>${SHOT_TITLES[index]}</h3><p>https://helpdesk.mncgroup.com/</p></div></header>
+      <div class="shot-drop shot-view">
+        ${image ? `<img src="${image}" alt="${SHOT_TITLES[index]}">` : '<div class="shot-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><p>Belum ada screenshot</p></div>'}
+      </div>
+    </article>`).join('');
+    return;
+  }
   $('shot-grid').innerHTML = state.screenshots.map((image, index) => `
     <article class="generated-diagram">
       <header class="generated-diagram-head"><div><span class="diagram-number">0${index + 1}</span><h3>${SHOT_TITLES[index]}</h3><p>https://helpdesk.mncgroup.com/</p></div></header>
