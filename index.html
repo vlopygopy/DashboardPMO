@@ -45,6 +45,12 @@
       </div>
     </section>
 
+    <section class="upload-progress" id="upload-progress" aria-label="Progres unggah Excel" hidden>
+      <div class="upload-progress-head"><strong id="upload-progress-file"></strong><span id="upload-progress-status" role="status" aria-live="polite"></span></div>
+      <div class="upload-progress-track" id="upload-progress-track" role="progressbar" aria-label="Progres unggah file Excel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="upload-progress-fill" id="upload-progress-fill"></span></div>
+      <div class="upload-progress-percent" id="upload-progress-percent">0%</div>
+    </section>
+
     <div class="section-head"><span class="data-badge" id="storage-status" role="status">Penyimpanan lokal</span></div>
     <p id="import-status" class="muted" role="status" aria-live="polite" hidden></p>
     <div role="alert" class="alert-error" id="error-box" hidden></div>

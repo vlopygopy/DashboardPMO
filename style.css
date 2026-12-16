@@ -359,3 +359,35 @@ body.scrolled .topbar-inner{min-height:64px;padding-top:8px;padding-bottom:8px}
 .pic-email-input{flex:1;min-width:160px}
 .pic-email-add{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .pic-email-add .search-field{flex:1;min-width:140px}
+
+/* Efek loading unggah (pilihan Yussack dari referensi TikTok, 15 Des 2026):
+   1) Progress Bar bergaris untuk unggah Excel. Kuning emas dipertahankan
+      sebagai identitas efeknya, garis gelap memakai slate tema dashboard,
+      hijau hanya muncul saat unggahan benar-benar selesai.
+   2) Grid Squares 3x3 di dalam kotak screenshot yang sedang diunggah. */
+.upload-progress{border:1px solid var(--border);border-radius:8px;background:color-mix(in oklab,var(--card) 87%,transparent);padding:18px 22px 14px}
+.upload-progress[hidden]{display:none}
+.upload-progress-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.upload-progress-head strong{font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.upload-progress-head span{font-size:12px;color:var(--muted-foreground)}
+.upload-progress-track{height:22px;border-radius:999px;background:oklch(0.52 0.012 264);overflow:hidden}
+.upload-progress-fill{display:block;height:100%;width:0;border-radius:999px;background:repeating-linear-gradient(45deg,oklch(0.32 0.03 80 / .55) 0 10px,transparent 10px 20px),oklch(0.8 0.16 85)}
+.upload-progress.is-done .upload-progress-fill{background:repeating-linear-gradient(45deg,oklch(0.3 0.05 155 / .5) 0 10px,transparent 10px 20px),oklch(0.74 0.17 152)}
+.upload-progress.is-error .upload-progress-fill{background:repeating-linear-gradient(45deg,oklch(0.3 0.05 25 / .55) 0 10px,transparent 10px 20px),oklch(0.64 0.19 25)}
+.upload-progress.is-error .upload-progress-head span{color:var(--rose)}
+.upload-progress-percent{text-align:center;font-size:34px;font-weight:750;line-height:1.15;margin-top:10px;font-variant-numeric:tabular-nums}
+
+.shot-drop{position:relative}
+.shot-loading{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:var(--muted)}
+.shot-loading[hidden]{display:none}
+.grid-squares{display:grid;grid-template-columns:repeat(3,22px);gap:9px}
+.grid-squares span{width:22px;height:22px;border-radius:6px;background:oklch(0.46 0.02 264);animation:grid-squares-wave 1.2s ease-in-out infinite;animation-delay:calc(var(--d) * .12s)}
+@keyframes grid-squares-wave{
+  0%,100%{background:oklch(0.46 0.02 264);transform:scale(.88)}
+  30%{background:oklch(0.66 0.1 95);transform:scale(1)}
+  50%{background:var(--peak);transform:scale(1.16)}
+  70%{background:oklch(0.66 0.1 95);transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .grid-squares span{animation:none;background:oklch(0.66 0.1 95);transform:none}
+}

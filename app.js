@@ -28986,6 +28986,7 @@ function renderScreenshots() {
       <header class="generated-diagram-head"><div><span class="diagram-number">0${index + 1}</span><h3>${SHOT_TITLES[index]}</h3><p>https://helpdesk.mncgroup.com/</p></div></header>
       <div class="shot-drop" tabindex="0" aria-label="Screenshot ${index + 1}" data-index="${index}">
         ${image ? `<img src="${image}" alt="${SHOT_TITLES[index]}">` : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>'}
+        <div class="shot-loading" data-loading="${index}" role="status" aria-label="Mengunggah screenshot ${index + 1}" hidden><div class="grid-squares" aria-hidden="true">${[0,1,2,1,2,3,2,3,4].map((d, i) => `<span style="--d:${d};--peak:${i % 2 ? 'oklch(0.85 0.07 230)' : 'oklch(0.82 0.16 85)'}"></span>`).join('')}</div></div>
       </div>
       <div class="shot-actions">
         <input type="file" hidden accept="image/png,image/jpeg,image/webp" aria-label="File screenshot ${index + 1}" data-index="${index}">
@@ -29013,12 +29014,21 @@ function renderScreenshots() {
 }
 async function changeScreenshot(index, file) {
   if(state.archiveId || localBusy || !window.pmoGithubStore.isAdmin())return;
+  /* Grid Squares hanya di kotak yang sedang diunggah (kiri untuk
+     screenshot 1, kanan untuk screenshot 2), bukan di kedua kotak. */
+  const loading = file ? document.querySelector(`[data-loading="${index}"]`) : null;
+  const drop = document.querySelector(`.shot-drop[data-index="${index}"]`);
+  const buttons = document.querySelectorAll('#shot-grid [data-upload]');
+  if (loading) { loading.hidden = false; drop?.setAttribute('aria-busy', 'true'); buttons.forEach(btn => { btn.disabled = true; }); }
   try {
     const value = file ? await window.pmoExport.fitReportImage(await readScreenshot(file)) : null;
     const next = [index === 0 ? value : state.screenshots[0], index === 1 ? value : state.screenshots[1]];
     await saveScreenshots(next, file, index);
     state.screenshots = next; pptReady=null; showError(''); renderAll(); if(file) notify(`Screenshot ${index+1} tersimpan di GitHub`);
   } catch (e) { showError(e instanceof Error ? e.message : 'Screenshot gagal disimpan.'); }
+  finally {
+    if (loading && loading.isConnected) { loading.hidden = true; drop?.removeAttribute('aria-busy'); buttons.forEach(btn => { btn.disabled = false; }); }
+  }
 }
 
 /* ---------- Pivot Odoo & diagram ---------- */
@@ -29143,11 +29153,78 @@ function importStatus(message, busy = false) {
   $('import-status').hidden = !message;
   $('upload-area').setAttribute('aria-busy', String(busy));
 }
+/* Progress Bar unggah Excel: persen terikat tahap nyata (baca file, parse,
+   kirim ke Worker, selesai). Saat menunggu Worker persen merayap mendekati
+   90 dan tidak pernah menyentuh 100 sebelum unggahan benar-benar berhasil. */
+const uploadFx = { displayed: 0, target: 0, raf: 0, creep: 0, hide: 0 };
+const uploadFxReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function paintUploadProgress() {
+  const shown = Math.min(100, Math.max(0, uploadFx.displayed));
+  $('upload-progress-fill').style.width = shown + '%';
+  $('upload-progress-percent').textContent = Math.round(shown) + '%';
+  $('upload-progress-track').setAttribute('aria-valuenow', String(Math.round(shown)));
+}
+function tweenUploadProgress() {
+  cancelAnimationFrame(uploadFx.raf);
+  const step = () => {
+    const gap = uploadFx.target - uploadFx.displayed;
+    if (uploadFxReduced() || Math.abs(gap) < 0.05) { uploadFx.displayed = uploadFx.target; paintUploadProgress(); return; }
+    uploadFx.displayed += gap * 0.09;
+    paintUploadProgress();
+    uploadFx.raf = requestAnimationFrame(step);
+  };
+  uploadFx.raf = requestAnimationFrame(step);
+}
+function showUploadProgress(filename) {
+  clearTimeout(uploadFx.hide);
+  clearInterval(uploadFx.creep);
+  uploadFx.displayed = 0; uploadFx.target = 0;
+  const box = $('upload-progress');
+  box.classList.remove('is-done', 'is-error');
+  box.hidden = false;
+  $('upload-progress-file').textContent = filename;
+  paintUploadProgress();
+}
+function stageUploadProgress(target, status) {
+  uploadFx.target = Math.max(uploadFx.target, Math.min(99, target));
+  $('upload-progress-status').textContent = status;
+  tweenUploadProgress();
+}
+function creepUploadProgress(status) {
+  $('upload-progress-status').textContent = status;
+  clearInterval(uploadFx.creep);
+  uploadFx.creep = setInterval(() => {
+    uploadFx.target += (90 - uploadFx.target) * 0.045;
+    tweenUploadProgress();
+  }, 300);
+}
+function finishUploadProgress(ok, status) {
+  clearInterval(uploadFx.creep);
+  const box = $('upload-progress');
+  $('upload-progress-status').textContent = status;
+  if (ok) {
+    box.classList.add('is-done');
+    uploadFx.target = 100;
+    tweenUploadProgress();
+    uploadFx.hide = setTimeout(() => { box.hidden = true; }, 3500);
+  } else {
+    box.classList.add('is-error');
+    cancelAnimationFrame(uploadFx.raf);
+    paintUploadProgress();
+  }
+}
+function hideUploadProgress() {
+  clearInterval(uploadFx.creep);
+  clearTimeout(uploadFx.hide);
+  cancelAnimationFrame(uploadFx.raf);
+  $('upload-progress').hidden = true;
+}
 async function handleFile(file) {
   if (state.archiveId || importBusy || localBusy || !file || !window.pmoGithubStore.isAdmin()) return;
   if (lastUpload && lastUpload.name === file.name && Date.now() - lastUpload.at < 60000) {
     if (!lastUpload.warned) {
       lastUpload.warned = true;
+      hideUploadProgress();
       importStatus('File ini baru saja diunggah ' + new Date(lastUpload.at).toLocaleTimeString('id-ID') + '.');
       showError('File yang sama baru saja berhasil diunggah. Pilih file lagi sekali untuk mengunggah ulang file yang sama.');
       return;
@@ -29157,12 +29234,16 @@ async function handleFile(file) {
   importBusy = true;
   showError('');
   importStatus(`Membaca ${file.name}…`, true);
+  showUploadProgress(file.name);
+  stageUploadProgress(10, 'Membaca file…');
   try {
     await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
     if (!window.XLSX) throw new Error('Pembaca Excel belum tersedia. Pastikan app.js berada di folder yang sama dengan index.html.');
     const data = await readTasks(file);
     const label = `${file.name} (${data.length} baris)`;
     importStatus(`${data.length} task terbaca. Menyimpan di GitHub…`, true);
+    stageUploadProgress(38, `${data.length} task terbaca. Mengunggah ke GitHub…`);
+    creepUploadProgress(`${data.length} task terbaca. Mengunggah ke GitHub…`);
     await saveUploadedTasks(label, data, file);
     lastUpload = { name: file.name, at: Date.now(), warned: false };
     state.pivot=null;state.screenshots=[null,null];
@@ -29171,11 +29252,13 @@ async function handleFile(file) {
     state.search = ''; $('task-search').value = ''; state.page = 1;
     showError(''); renderAll();
     importStatus(`${data.length} task berhasil diimport dan tersimpan di GitHub.`);
+    finishUploadProgress(true, 'Selesai. Tersimpan di GitHub.');
     notify('Excel mingguan tersimpan di GitHub');
     void listArchives().catch(() => {});
   } catch (e) {
     const message = e instanceof Error ? e.message : e?.message || 'File tidak bisa dibaca.';
     importStatus('Import belum berhasil.');
+    finishUploadProgress(false, 'Gagal: ' + message);
     showError(message);
     $('error-box').scrollIntoView({block:'center'});
   } finally {
