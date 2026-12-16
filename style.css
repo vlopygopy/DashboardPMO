@@ -821,3 +821,31 @@ dialog{text-align:left}
 .shot-empty{display:flex;flex-direction:column;align-items:center;gap:8px;color:#8a7a5c}
 .shot-empty svg{width:40px;height:40px}
 .shot-empty p{margin:0;font-size:13px;font-weight:700;color:#6b5d43}
+
+/* Task Odoo per assignee memakai bahasa visual tabel Daftar task:
+   panel putih, header tinta, zebra krem, dan sel assignee rowspan.
+   Warna pill mengikuti alur stage, bukan dekorasi: backlog violet,
+   to do cyan, development amber, QA teal, UAT kuning, deploy emerald. */
+.odoo-assignee-panel .table-heading h2{margin:0;font-size:16px;
+  font-weight:800;color:var(--ink)}
+table.odoo-assignee-table{min-width:760px}
+.odoo-assignee-col{width:18%}
+.odoo-task-col{width:47%}
+.odoo-stage-col{width:20%}
+.odoo-company-col{width:15%}
+table.odoo-assignee-table td.odoo-assignee-cell{vertical-align:middle;
+  overflow-wrap:anywhere}
+table.odoo-assignee-table tr.odoo-assignee-group-start td{
+  border-top:3px solid var(--dash)}
+.odoo-stage-pill{display:inline-block;border:2px solid var(--ink);
+  border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:800;
+  line-height:1.25;overflow-wrap:anywhere}
+.odoo-stage-backlog{background:#efe3fb;color:#581c87}
+.odoo-stage-todo{background:#d9f2fa;color:#075985}
+.odoo-stage-development{background:#ffe3c2;color:#7a3b00}
+.odoo-stage-qa{background:#ccfbf1;color:#115e59}
+.odoo-stage-uat{background:#fef3c7;color:#92400e}
+.odoo-stage-deploy{background:#d7f5e8;color:#065f46}
+.odoo-stage-unknown{background:var(--cream);color:var(--ink)}
+.odoo-assignee-empty{border-top:2px dashed var(--dash);padding:28px 20px;
+  color:var(--ink-soft);font-size:14px;font-weight:750;text-align:center}
