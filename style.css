@@ -392,3 +392,303 @@ body.scrolled .topbar-inner{min-height:64px;padding-top:8px;padding-bottom:8px}
 @media(prefers-reduced-motion:reduce){
   .grid-squares span{animation:none;background:oklch(0.66 0.1 95);transform:none}
 }
+
+/* =====================================================================
+   Arah C "Cerah Berwarna" (pilihan Yussack, 16 Des 2026, preview lokal)
+   Dial: ENERGY 3 / RHYTHM 2 / MOTION 1.
+   Identitas: header kuning, blok warna penuh per status, garis tinta
+   tegas 2.5-3px dengan bayangan offset keras, logo miring sedikit.
+   Alasan (R-31): warna adalah data status yang sama di kartu, grafik,
+   dan pill; bayangan offset adalah penanda elevasi satu-satunya, jadi
+   tidak ada blur/glow; teks di atas blok warna dipilih per kartu agar
+   kontras AA terpenuhi (putih di violet/teal, tinta di hijau/oranye).
+   Token di bawah menimpa tema gelap v3.0; warna grafik ikut berubah
+   karena app.js membaca token ini lewat cssToken(). Warna laporan
+   PDF/PPT (--report-*) sengaja tidak diubah: itu kertas cetak putih.
+   ===================================================================== */
+:root{
+  color-scheme:light;
+  --ink:#26203a;
+  --background:#fff6e9;
+  --foreground:#26203a;
+  --card:#ffffff;
+  --primary:#0b6e8f;
+  --primary-foreground:#ffffff;
+  --secondary:#ffffff;
+  --muted:#f7ecd9;
+  --muted-foreground:#5b5470;
+  --ink-soft:#3d3654;
+  --accent:#ffe9bd;
+  --border:#e7dcc4;
+  --emerald:#06a77d;
+  --amber:#f4841f;
+  --cyan:#0891b2;
+  --violet:#7b2cbf;
+  --rose:#c81e2b;
+  --yellow:#ffcf4d;
+  --yellow-soft:#ffd166;
+  --cream:#fff3d6;
+  --dash:#e5d9c3;
+  --shadow-popover:6px 6px 0 var(--ink);
+  --chart-0:#118ab2;
+  --chart-1:#f4841f;
+  --chart-2:#06a77d;
+  --chart-3:#7b2cbf;
+  --chart-4:#e63946;
+}
+body{background:var(--background);color:var(--foreground)}
+::selection{background:var(--yellow);color:var(--ink)}
+:focus-visible{outline:3px solid #6d28d9;outline-offset:2px}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+
+/* ---------- Tombol: garis tinta + bayangan offset, tekan terasa ---------- */
+.btn{border:2.5px solid var(--ink);border-radius:13px;background:#fff;color:var(--ink);
+  font-weight:700;min-height:44px;padding:10px 16px;box-shadow:3px 3px 0 var(--ink);
+  transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.btn-sm{min-height:40px;padding:8px 13px;font-size:12.5px}
+.btn:not(:disabled):hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink);filter:none}
+.btn:not(:disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:not(:disabled):hover{background:#0d7fa5}
+.btn-secondary{background:#fff;color:var(--ink)}
+.btn-secondary:not(:disabled):hover{background:var(--cream)}
+.btn-ghost{border-color:transparent;box-shadow:none;background:transparent}
+.btn-ghost:not(:disabled):hover{background:var(--accent);box-shadow:none;transform:none}
+.btn:disabled{opacity:1;background:#e9e2d0;color:#6b6480;box-shadow:2px 2px 0 rgba(38,32,58,.45)}
+.dashboard button{box-shadow:3px 3px 0 var(--ink)}
+.dashboard .btn-ghost{box-shadow:none}
+
+/* ---------- Header kuning ---------- */
+.topbar{background:var(--yellow);border-bottom:3px solid var(--ink);backdrop-filter:none}
+body.scrolled .topbar{box-shadow:0 5px 0 rgba(38,32,58,.9)}
+.brand-logo{width:54px;height:54px;background:#fff;border:3px solid var(--ink);
+  border-radius:16px;padding:5px;box-shadow:4px 4px 0 var(--ink);transform:rotate(-3deg)}
+.brand h1{font-size:23px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.brand p{font-size:12.5px;font-weight:600;color:#5c4a12}
+.top-actions{gap:9px}
+.data-badge{background:rgba(255,255,255,.75);border:2px solid var(--ink);border-radius:999px;
+  padding:6px 12px;font-size:11.5px;font-weight:700;color:var(--ink)}
+#btn-admin{background:var(--primary);color:#fff}
+#btn-admin:not(:disabled):hover{background:#0d7fa5}
+
+/* ---------- Panel & kartu ---------- */
+.panel{background:#fff;border:3px solid var(--ink);border-radius:22px;
+  box-shadow:6px 6px 0 rgba(38,32,58,.9)}
+.content{gap:26px}
+.section-title{font-size:16px;font-weight:800;color:var(--ink)}
+.section-title svg{color:var(--primary)}
+.muted{color:var(--muted-foreground)}
+.alert-error{background:#ffe1e4;border:3px solid var(--rose);border-radius:16px;
+  color:#7f1d1d;font-weight:600;box-shadow:5px 5px 0 rgba(200,30,43,.35)}
+
+/* ---------- Unggah Excel ---------- */
+.upload{background:#fff;border:3px dashed var(--ink);border-radius:22px;
+  box-shadow:6px 6px 0 rgba(38,32,58,.9)}
+.upload:hover,.upload.dragging{background:var(--cream);border-color:var(--primary);border-style:solid}
+.upload-icon{background:var(--yellow-soft);border:2.5px solid var(--ink);border-radius:14px;
+  box-shadow:3px 3px 0 var(--ink);color:var(--ink)}
+.upload h2{font-size:15px;font-weight:800;color:var(--ink)}
+.upload p{color:var(--ink-soft)}
+.upload p span{color:var(--primary);font-weight:800;text-decoration:underline}
+.upload small{color:var(--muted-foreground)}
+
+/* Progress Bar unggah: emas bergaris tetap identitas efeknya, kini di
+   dalam kartu putih bergaris tinta; hijau hanya saat selesai, merah
+   saat error (perilaku tidak berubah). */
+.upload-progress{background:#fff;border:3px solid var(--ink);border-radius:22px;
+  box-shadow:6px 6px 0 rgba(38,32,58,.9);padding:20px 24px 16px}
+.upload-progress-head strong{font-size:14px;font-weight:800;color:var(--ink)}
+.upload-progress-head span{color:var(--muted-foreground);font-weight:600}
+.upload-progress-track{height:24px;background:#f1e7d7;border:2.5px solid var(--ink)}
+.upload-progress-fill{background:repeating-linear-gradient(45deg,rgba(38,32,58,.35) 0 10px,transparent 10px 20px),#ffb703}
+.upload-progress.is-done .upload-progress-fill{background:repeating-linear-gradient(45deg,rgba(4,92,67,.4) 0 10px,transparent 10px 20px),var(--emerald)}
+.upload-progress.is-error .upload-progress-fill{background:repeating-linear-gradient(45deg,rgba(127,29,29,.4) 0 10px,transparent 10px 20px),#e63946}
+.upload-progress-percent{color:var(--ink);font-weight:800}
+
+/* ---------- Arsip & filter ---------- */
+.filter-panel{background:#fff;border:3px solid var(--ink);border-radius:22px;
+  box-shadow:6px 6px 0 rgba(38,32,58,.9);padding:20px 22px 22px}
+.archive-toolbar{border-bottom:0;padding-bottom:0}
+.filter-panel label,.filter-field label{font-size:12px;font-weight:700;color:var(--ink)}
+.search-field,.multi-trigger{background:#fff;border:2.5px solid var(--ink);border-radius:13px;
+  color:var(--ink);height:44px;font-size:13px}
+.search-field::placeholder{color:#8a829e}
+.search-field:focus,.multi-trigger:focus-visible{border-color:var(--primary)}
+.search-wrap>svg{color:var(--muted-foreground);top:14px}
+.multi-trigger>span{color:var(--muted-foreground);font-weight:600}
+.multi-trigger>span.has-value{color:var(--ink);font-weight:700}
+.multi-menu{background:#fff;border:3px solid var(--ink);border-radius:16px;
+  box-shadow:6px 6px 0 var(--ink);padding:8px}
+.multi-option{border-radius:10px;font-size:12.5px;color:var(--ink);min-height:38px}
+.multi-option:hover{background:var(--cream)}
+.multi-option .check{border:2px solid var(--ink);border-radius:6px;background:#fff}
+.multi-option .check svg{color:var(--primary)}
+.filter-tag{background:var(--yellow-soft);border:2px solid var(--ink);border-radius:999px;
+  color:var(--ink);font-weight:700;font-size:11.5px;padding:6px 11px;box-shadow:2px 2px 0 var(--ink)}
+.archive-toolbar select{background:#fff;font-size:13px;max-width:620px;margin-top:10px}
+#archive-status{background:var(--cream)}
+
+/* ---------- Strip perhatian: garis merah menandai state overdue ---------- */
+.attention{background:var(--cream);border:3px solid var(--ink);border-left:12px solid #e63946;
+  border-radius:20px;box-shadow:6px 6px 0 rgba(38,32,58,.9);padding:20px 24px}
+.attention h2{font-size:13px;font-weight:800;color:#9a3412;letter-spacing:.02em}
+.attention-num{color:var(--ink-soft)}
+.attention-num strong{color:var(--rose);font-size:32px;font-weight:800}
+.attention-detail{color:var(--ink-soft);font-size:12.5px}
+
+/* ---------- KPI: blok warna penuh ---------- */
+.kpi-grid{gap:16px;border-bottom:0;padding:0}
+.kpi{border:3px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);
+  padding:20px 22px;min-height:138px}
+.kpi:nth-child(1){background:var(--violet);color:#fff}
+.kpi:nth-child(2){background:var(--primary);color:#fff}
+.kpi:nth-child(3){background:var(--emerald);color:var(--ink)}
+.kpi:nth-child(4){background:var(--amber);color:var(--ink)}
+.kpi-head{font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:inherit;opacity:.92}
+.kpi-value{font-size:40px;font-weight:800;margin-top:12px}
+.kpi-note{font-size:12px;font-weight:600;color:inherit;opacity:.9}
+.kpi-progress{height:12px;background:rgba(38,32,58,.25);border:2px solid var(--ink);border-radius:999px;margin-top:16px}
+.kpi-progress>span{background:var(--ink);border-radius:999px}
+.project-popover{background:#fff;border:3px solid var(--ink);border-radius:18px;
+  box-shadow:6px 6px 0 var(--ink);color:var(--ink)}
+.project-popover strong{font-size:13.5px;font-weight:800}
+
+/* ---------- Grafik 2x2 ---------- */
+.charts-grid{gap:18px}
+.chart-panel{background:#fff;border:3px solid var(--ink);border-radius:22px;
+  box-shadow:6px 6px 0 rgba(38,32,58,.9);padding:20px 22px 16px}
+.chart-head h3{font-size:15px;font-weight:800;color:var(--ink)}
+.chart-tag{background:var(--accent);border:2px solid var(--ink);border-radius:999px;
+  color:var(--ink);font-size:10.5px;font-weight:800;padding:4px 10px}
+.recharts-default-tooltip{box-shadow:4px 4px 0 var(--ink)}
+
+/* ---------- Tabel task ---------- */
+.table-panel{border:3px solid var(--ink);border-radius:22px;
+  box-shadow:6px 6px 0 rgba(38,32,58,.9);background:#fff;overflow:hidden}
+.table-heading h3{font-size:16px;font-weight:800;color:var(--ink)}
+.row-count{background:var(--yellow-soft);border:2px solid var(--ink);border-radius:999px;
+  color:var(--ink);font-size:11px;font-weight:800;padding:4px 10px}
+.export-note{color:var(--muted-foreground);font-weight:600}
+table.task-table th{background:var(--ink);color:#ffe9c7;font-size:11px;letter-spacing:.04em;
+  padding:13px 16px;border:0}
+table.task-table td{font-size:12.5px;color:var(--ink-soft);padding:13px 16px;
+  border-bottom:2px solid #f1e7d7}
+table.task-table tbody tr:nth-child(even) td{background:#fffaf0}
+table.task-table tbody tr:hover td{background:var(--cream)}
+table.task-table td.project-cell{background:transparent;border-right:0;
+  color:var(--ink);font-weight:800;text-align:left}
+table.task-table tbody tr:nth-child(even) td.project-cell{background:#fffaf0}
+table.task-table tbody tr:hover td.project-cell{background:var(--cream)}
+.status-pill{border:2px solid var(--ink);border-radius:999px;padding:4px 10px;
+  font-size:10.5px;font-weight:800;letter-spacing:.02em}
+.status-DONE{background:#b7f0dd;color:#045c43}
+.status-INPROGRESS{background:#ffe0bd;color:#8a4300}
+.status-TODO{background:#cffafe;color:#155e75}
+.status-BACKLOG{background:#e9d5ff;color:#571c87}
+.overdue{color:var(--rose);font-weight:800}
+.table-bottom{border-top:2px dashed var(--dash);color:var(--muted-foreground);font-weight:600}
+.pager-current{background:var(--ink);color:var(--yellow);border:2px solid var(--ink);
+  border-radius:10px;min-width:32px;height:32px;font-weight:800}
+
+/* ---------- Screenshot & diagram ---------- */
+.generated-diagram{background:#fff;border:3px solid var(--ink);border-radius:20px;
+  box-shadow:6px 6px 0 rgba(38,32,58,.9)}
+.generated-diagram-head{border-bottom:2px dashed var(--dash)}
+.generated-diagram-head h3{font-size:14px;font-weight:800;color:var(--ink)}
+.diagram-number{color:var(--primary);font-weight:800}
+.shot-drop{background:var(--background)}
+.shot-drop:focus{border-color:var(--primary)}
+.shot-drop svg{color:#b8a888}
+.shot-loading{background:var(--cream)}
+.grid-squares span{background:#e5d9c3;border:2px solid rgba(38,32,58,.25)}
+@keyframes grid-squares-wave{
+  0%,100%{background:#e5d9c3;transform:scale(.88)}
+  30%{background:#ffb703;transform:scale(1)}
+  50%{background:var(--peak);transform:scale(1.16)}
+  70%{background:#ffb703;transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .grid-squares span{animation:none;background:#ffb703;transform:none}
+  .btn{transition:none}
+  .btn:not(:disabled):hover,.btn:not(:disabled):active{transform:none}
+}
+.pivot-row{background:#fff;border:3px solid var(--ink);border-radius:20px;
+  box-shadow:6px 6px 0 rgba(38,32,58,.9);padding:18px 22px}
+
+/* ---------- Dialog ---------- */
+.archive-dialog,.export-dialog{background:#fff;color:var(--ink);border:3px solid var(--ink);
+  border-radius:24px;box-shadow:8px 8px 0 var(--ink);padding:28px}
+dialog::backdrop{background:rgba(38,32,58,.55)}
+dialog h2{font-size:19px;font-weight:800;margin:0 0 8px;color:var(--ink)}
+dialog label{font-size:12.5px;font-weight:700;color:var(--ink)}
+#admin-form label,#users-form label{margin:16px 0 8px}
+dialog .search-field{height:46px}
+.password-toggle{color:var(--muted-foreground);border-radius:10px}
+.password-toggle:hover{background:var(--cream)}
+.password-toggle:focus-visible{outline:3px solid #6d28d9;outline-offset:1px}
+.dialog-actions{gap:10px;margin-top:24px}
+.archive-item{padding:13px 12px;border-bottom:2px dashed var(--dash);border-radius:12px;align-items:center}
+.archive-item:hover{background:#fffaf0}
+.archive-item small{color:var(--muted-foreground)}
+.archive-item input[type="checkbox"]{width:20px;height:20px;accent-color:var(--primary);flex:none;cursor:pointer}
+.progress-head strong{font-weight:800;color:var(--ink)}
+.export-dialog p{color:var(--muted-foreground)}
+progress{height:14px;accent-color:var(--primary)}
+.spinner{border:3px solid var(--dash);border-top-color:var(--primary)}
+
+/* Pengaturan Email PIC */
+.pic-email-row{border-bottom:2px dashed var(--dash);padding:14px 0;gap:14px}
+.pic-email-name strong{font-size:14.5px;font-weight:800;color:var(--ink)}
+.pic-email-name small{color:var(--muted-foreground);font-weight:600}
+.pic-email-test{background:#caf0f8;color:#075a75}
+.pic-email-test:not(:disabled):hover{background:#a5e8f5}
+.pic-email-test:disabled{background:#e9e2d0;color:#6b6480}
+.pic-email-add{margin-top:18px}
+
+/* ---------- Toast ---------- */
+.notice{background:var(--ink);color:#fff6e9;border:3px solid var(--ink);
+  border-left:12px solid var(--emerald);border-radius:16px;font-weight:600;
+  box-shadow:5px 5px 0 rgba(38,32,58,.35);padding:15px 22px}
+
+.footer{border-top:2px dashed var(--dash);color:var(--muted-foreground);
+  font-weight:600;text-align:center;font-size:12px;padding:22px}
+
+/* ---------- Mobile ---------- */
+@media(max-width:1100px){
+  .kpi{padding:18px}
+}
+@media(max-width:700px){
+  .content{padding:18px 16px 36px;gap:20px}
+  .topbar-inner{padding:16px}
+  .brand-logo{width:46px;height:46px}
+  .brand h1{font-size:18px}
+  .btn{box-shadow:2px 2px 0 var(--ink)}
+  .dashboard button{box-shadow:2px 2px 0 var(--ink)}
+  .dashboard .btn-ghost{box-shadow:none}
+  .panel,.chart-panel,.table-panel,.filter-panel,.upload,.upload-progress,
+  .generated-diagram,.pivot-row{box-shadow:4px 4px 0 rgba(38,32,58,.9);border-radius:18px}
+  .attention{box-shadow:4px 4px 0 rgba(38,32,58,.9);padding:18px}
+  .kpi-grid{gap:12px}
+  .kpi{box-shadow:4px 4px 0 var(--ink);min-height:122px;padding:16px}
+  .kpi-value{font-size:32px}
+  .archive-dialog,.export-dialog{padding:22px 20px;border-radius:20px;
+    box-shadow:5px 5px 0 var(--ink);width:min(640px,calc(100% - 24px))}
+  .pic-email-row{flex-direction:column;align-items:stretch}
+  .pic-email-test{width:100%}
+  .dialog-actions{flex-wrap:wrap}
+  .dialog-actions .btn{flex:1 1 auto}
+}
+
+/* Perbaikan dari QA screenshot: aturan lama padding-left:0/border-right:0
+   pada KPI (sisa layout kolom tanpa kartu), teks dialog yang rata tengah
+   dari UA stylesheet, dan padding ikon cari yang bocor ke input lain. */
+.kpi:first-child{padding-left:22px}
+.kpi:last-child{border-right:3px solid var(--ink)}
+dialog{text-align:left}
+.search-field{padding:0 14px}
+.search-wrap .search-field{padding-left:38px}
+@media(max-width:700px){
+  .kpi:first-child,.kpi:nth-child(3){padding-left:16px}
+  .kpi:nth-child(2){border-right:3px solid var(--ink)}
+}
