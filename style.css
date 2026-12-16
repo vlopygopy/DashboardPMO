@@ -548,8 +548,11 @@ body.scrolled .topbar{box-shadow:0 5px 0 rgba(38,32,58,.9)}
 .kpi-head{font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:inherit;opacity:.92}
 .kpi-value{font-size:40px;font-weight:800;margin-top:12px}
 .kpi-note{font-size:12px;font-weight:600;color:inherit;opacity:.9}
-.kpi-progress{height:12px;background:rgba(38,32,58,.25);border:2px solid var(--ink);border-radius:999px;margin-top:16px}
-.kpi-progress>span{background:var(--ink);border-radius:999px}
+/* Bilah completion: trek krem + isian kuning bergaris tinta supaya
+   porsi terisi terbaca sekilas di atas blok emerald (trek gelap
+   transparan + isian tinta sebelumnya menyatu jadi satu garis). */
+.kpi-progress{height:14px;background:#fff6e9;border:2.5px solid var(--ink);border-radius:999px;margin-top:16px}
+.kpi-progress>span{display:block;height:100%;background:repeating-linear-gradient(45deg,rgba(38,32,58,.35) 0 8px,transparent 8px 16px),var(--yellow);border-radius:999px;box-shadow:inset -2.5px 0 0 var(--ink)}
 .project-popover{background:#fff;border:3px solid var(--ink);border-radius:18px;
   box-shadow:6px 6px 0 var(--ink);color:var(--ink)}
 .project-popover strong{font-size:13.5px;font-weight:800}
