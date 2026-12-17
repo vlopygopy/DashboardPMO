@@ -29121,18 +29121,6 @@ async function changeScreenshot(index, file) {
 }
 
 /* ---------- Pivot Odoo & diagram ---------- */
-let odooDetailsPage = 1;
-function renderOdooDetails() {
-  const rows = window.pmoExport.groupOdooActivities(state.pivot?.activities || []).flatMap(group => group.rows);
-  const pages = Math.max(1, Math.ceil(rows.length / 12));
-  odooDetailsPage = Math.min(odooDetailsPage, pages);
-  const start = (odooDetailsPage - 1) * 12;
-  const visible = rows.slice(start, start + 12);
-  const spans = window.pmoExport.projectRowSpans(visible.map(row => row.company));
-  $('odoo-details-tables').innerHTML = `<div class="panel table-panel"><div class="table-top"><div class="table-heading"><h3>Detail Activities Odoo</h3><span class="row-count">Showing ${rows.length} rows</span></div></div><div class="table-scroll"><table class="task-table"><thead><tr><th>Project / Company</th><th>Assignees</th><th>Stage</th><th>State</th></tr></thead><tbody>${visible.length ? visible.map((row,index) => `<tr>${spans[index] ? `<td class="project-cell" rowspan="${spans[index]}">${escHtml(row.company)}</td>` : ''}<td>${escHtml(row.assignees.join(', ') || '-')}</td><td>${escHtml(row.stage)}</td><td>${escHtml(row.state || '-')}</td></tr>`).join('') : '<tr><td colspan="4">Belum ada rincian Activities Odoo.</td></tr>'}</tbody></table></div><div class="table-bottom"><span>Halaman ${odooDetailsPage} dari ${pages}</span><div class="pager"><button class="btn btn-ghost btn-sm" id="odoo-details-prev" ${odooDetailsPage <= 1 ? 'disabled' : ''}>Prev</button><span class="pager-current">${odooDetailsPage}</span><button class="btn btn-ghost btn-sm" id="odoo-details-next" ${odooDetailsPage >= pages ? 'disabled' : ''}>Next</button></div></div></div>`;
-  $('odoo-details-prev').onclick = () => { odooDetailsPage--; renderOdooDetails(); };
-  $('odoo-details-next').onclick = () => { odooDetailsPage++; renderOdooDetails(); };
-}
 /* Definisi task Odoo yang ditampilkan per assignee: semua stage
    kecuali CLOSED, termasuk Back Log dan To Do. Ubah daftar pengecualian
    ini bila definisinya berubah. Daftar workflow di bawah hanya untuk
@@ -29190,12 +29178,12 @@ function groupActiveOdooTasksByAssignee(activities) {
 function odooStageClass(stage) {
   return ['backlog', 'todo', 'development', 'qa', 'uat', 'deploy'][ODOO_STAGE_ORDER.get(normalizeOdooStage(stage))] || 'unknown';
 }
-function renderOdooAssignees() {
+function renderOdooDetails() {
   const activities = state.pivot?.activities || [];
   const { activeCount, groups } = groupActiveOdooTasksByAssignee(activities);
   $('odoo-assignee-count').textContent = `${activeCount} task`;
   if (!activities.length) {
-    $('odoo-assignee-table').innerHTML = '<div class="odoo-assignee-empty">Belum ada data task Odoo</div>';
+    $('odoo-assignee-table').innerHTML = '<div class="odoo-assignee-empty">Belum ada rincian Activities Odoo.</div>';
     return;
   }
   if (!activeCount) {
@@ -29203,21 +29191,21 @@ function renderOdooAssignees() {
     return;
   }
   $('odoo-assignee-table').innerHTML = `<div class="table-scroll"><table class="task-table odoo-assignee-table">
-    <colgroup><col class="odoo-assignee-col"><col class="odoo-task-col"><col class="odoo-stage-col"><col class="odoo-company-col"></colgroup>
-    <thead><tr><th scope="col">Assignee</th><th scope="col">Task Name</th><th scope="col">Stage</th><th scope="col">Company</th></tr></thead>
+    <colgroup><col class="odoo-assignee-col"><col class="odoo-task-col"><col class="odoo-stage-col"><col class="odoo-company-col"><col class="odoo-state-col"></colgroup>
+    <thead><tr><th scope="col">Assignee</th><th scope="col">Task Name</th><th scope="col">Stage</th><th scope="col">Company</th><th scope="col">State</th></tr></thead>
     <tbody>${groups.map((group, groupIndex) => group.tasks.map((row, taskIndex) => `
       <tr${taskIndex === 0 && groupIndex > 0 ? ' class="odoo-assignee-group-start"' : ''}>
         ${taskIndex === 0 ? `<td class="project-cell odoo-assignee-cell" rowspan="${group.tasks.length}">${escHtml(group.name)}</td>` : ''}
         <td class="task-name-cell">${escHtml(row.activity || '-')}</td>
         <td><span class="odoo-stage-pill odoo-stage-${odooStageClass(row.stage)}">${escHtml(row.stage || '-')}</span></td>
         <td>${escHtml(row.company || '-')}</td>
+        <td>${escHtml(row.state || '-')}</td>
       </tr>`).join('')).join('')}</tbody>
   </table></div>`;
 }
 function renderPivot() {
   $('odoo-details-info').textContent = state.pivot?.activitiesFilename || 'Belum ada Excel rincian Activities Odoo';
   renderOdooDetails();
-  renderOdooAssignees();
   $('pivot-info').textContent = state.pivot ? `${state.pivot.filename} · ${state.pivot.total} task · ${state.pivot.rows.length} proyek` : 'Belum ada Excel pivot Odoo';
   const families = buildReportCharts(state.tasks, true, state.pivot);
   $('odoo-diagrams').innerHTML = families.slice(2).map(charts => charts.map(chart => `

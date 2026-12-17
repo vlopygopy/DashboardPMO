@@ -822,17 +822,20 @@ dialog{text-align:left}
 .shot-empty svg{width:40px;height:40px}
 .shot-empty p{margin:0;font-size:13px;font-weight:700;color:#6b5d43}
 
-/* Task Odoo per assignee memakai bahasa visual tabel Daftar task:
+/* Rincian Activities Odoo memakai bahasa visual tabel Daftar task:
    panel putih, header tinta, zebra krem, dan sel assignee rowspan.
    Warna pill mengikuti alur stage, bukan dekorasi: backlog violet,
    to do cyan, development amber, QA teal, UAT kuning, deploy emerald. */
 .odoo-assignee-panel .table-heading h2{margin:0;font-size:16px;
   font-weight:800;color:var(--ink)}
-table.odoo-assignee-table{min-width:760px}
-.odoo-assignee-col{width:18%}
-.odoo-task-col{width:47%}
-.odoo-stage-col{width:20%}
-.odoo-company-col{width:15%}
+.odoo-details-info{margin:0;font-size:12px;text-align:right;
+  overflow-wrap:anywhere}
+table.odoo-assignee-table{min-width:860px}
+.odoo-assignee-col{width:16%}
+.odoo-task-col{width:42%}
+.odoo-stage-col{width:19%}
+.odoo-company-col{width:12%}
+.odoo-state-col{width:11%}
 table.odoo-assignee-table td.odoo-assignee-cell{vertical-align:middle;
   overflow-wrap:anywhere}
 table.odoo-assignee-table tr.odoo-assignee-group-start td{
