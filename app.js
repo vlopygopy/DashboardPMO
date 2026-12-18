@@ -28535,12 +28535,11 @@ window.pmoGithubStore = (() => {
     return workerRequest('/users', { action, ...(payload || {}) });
   }
   async function readPicEmails() {
-    try {
-      const response = await fetch('config/pic-emails.json', { cache: 'no-store' });
-      if (!response.ok) return {};
-      const data = await response.json();
-      return (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
-    } catch (e) { return {}; }
+    const response = await fetch('config/pic-emails.json', { cache: 'no-store' });
+    if (response.status === 404) return {};
+    if (!response.ok) throw new Error('Daftar email PIC gagal dimuat (HTTP ' + response.status + ').');
+    const data = await response.json();
+    return (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
   }
   async function savePicEmails(emails) {
     if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
@@ -29548,26 +29547,55 @@ $('archive-delete').onclick=async()=>{
 };
 
 /* ---------- Kelola Pengguna (Owner) ---------- */
+let usersCache=[];
+function userRowHtml(u){
+  const fmt=d=>d?new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'-';
+  const badges='<span class="user-badge '+(u.role==='Owner'?'is-owner':'is-admin')+'">'+escHtml(u.role)+'</span>'
+    +(u.is_self?'<span class="user-badge is-self">Anda</span>':'')
+    +(u.banned?'<span class="user-badge is-banned">Nonaktif</span>':'<span class="user-badge is-active">Aktif</span>');
+  const meta='Dibuat '+fmt(u.created_at)+' · '+(u.last_sign_in_at?'Terakhir masuk '+fmt(u.last_sign_in_at):'Belum pernah masuk')+' · '+(u.email_confirmed?'Email terkonfirmasi':'Email belum terkonfirmasi');
+  const actions=u.role==='Owner'||u.is_self?'':'<span class="user-actions">'
+    +'<button type="button" class="btn btn-secondary btn-sm" data-user-setpass="'+escHtml(u.id)+'" data-user-email="'+escHtml(u.email)+'">Atur Kata Sandi</button>'
+    +'<button type="button" class="btn btn-secondary btn-sm" data-user-reset="'+escHtml(u.email)+'">Reset Password</button>'
+    +(u.banned
+      ?'<button type="button" class="btn btn-secondary btn-sm" data-user-unban="'+escHtml(u.id)+'" data-user-email="'+escHtml(u.email)+'">Aktifkan</button>'
+      :'<button type="button" class="btn btn-secondary btn-sm" data-user-ban="'+escHtml(u.id)+'" data-user-email="'+escHtml(u.email)+'">Nonaktifkan</button>')
+    +'<button type="button" class="btn btn-secondary btn-sm" data-user-delete="'+escHtml(u.id)+'" data-user-email="'+escHtml(u.email)+'">Hapus</button></span>';
+  return '<div class="archive-item user-item"><span class="user-main"><strong>'+escHtml(u.email)+'</strong> '+badges+'<small>'+escHtml(meta)+'</small></span>'+actions+'</div>';
+}
+function renderUsers(){
+  const box=$('users-list');
+  const q=($('users-search').value||'').trim().toLowerCase();
+  const sorted=[...usersCache].sort((a,b)=>(a.role==='Owner'?0:1)-(b.role==='Owner'?0:1)||String(a.email).localeCompare(String(b.email)));
+  const shown=q?sorted.filter(u=>String(u.email).toLowerCase().includes(q)):sorted;
+  const admins=usersCache.filter(u=>u.role!=='Owner').length;
+  const banned=usersCache.filter(u=>u.banned).length;
+  $('users-count').textContent=usersCache.length?usersCache.length+' pengguna · '+admins+' Admin'+(banned?' · '+banned+' nonaktif':''):'';
+  box.innerHTML=shown.length?shown.map(userRowHtml).join(''):'<p class="muted">'+(q?'Tidak ada pengguna yang cocok dengan pencarian.':'Belum ada pengguna Admin.')+'</p>';
+  const arm=(btn,label,fn)=>{btn.onclick=async()=>{
+    if(btn.dataset.armed!=='1'){btn.dataset.armed='1';btn.textContent=label;setTimeout(()=>{if(btn.isConnected){btn.dataset.armed='';btn.textContent=btn.dataset.label;}},8000);return;}
+    btn.disabled=true;
+    try{await fn();}catch(e){showError(e.message||'Tindakan gagal.');btn.disabled=false;}
+  };};
+  box.querySelectorAll('[data-user-delete]').forEach(btn=>{btn.dataset.label='Hapus';arm(btn,'Yakin hapus '+btn.dataset.userEmail+'? Klik lagi',async()=>{await window.pmoGithubStore.manageUsers('delete',{id:btn.dataset.userDelete});notify('Pengguna '+btn.dataset.userEmail+' dihapus.');await refreshUsers();});});
+  box.querySelectorAll('[data-user-ban]').forEach(btn=>{btn.dataset.label='Nonaktifkan';arm(btn,'Yakin nonaktifkan '+btn.dataset.userEmail+'? Klik lagi',async()=>{await window.pmoGithubStore.manageUsers('ban',{id:btn.dataset.userBan});notify('Pengguna '+btn.dataset.userEmail+' dinonaktifkan.');await refreshUsers();});});
+  box.querySelectorAll('[data-user-unban]').forEach(btn=>{btn.onclick=async()=>{btn.disabled=true;try{await window.pmoGithubStore.manageUsers('unban',{id:btn.dataset.userUnban});notify('Pengguna '+btn.dataset.userEmail+' diaktifkan kembali.');await refreshUsers();}catch(e){showError(e.message||'Pengguna gagal diaktifkan.');btn.disabled=false;}};});
+  box.querySelectorAll('[data-user-setpass]').forEach(btn=>btn.onclick=()=>openSetpass(btn.dataset.userSetpass,btn.dataset.userEmail));
+  box.querySelectorAll('[data-user-reset]').forEach(btn=>btn.onclick=async()=>{
+    btn.disabled=true;
+    try{await window.pmoGithubStore.manageUsers('reset',{email:btn.dataset.userReset});notify('Tautan reset password dikirim ke '+btn.dataset.userReset+'.');}
+    catch(e){showError(e.message||'Tautan reset gagal dikirim.');}
+    finally{btn.disabled=false;}
+  });
+}
 async function refreshUsers(){
   const box=$('users-list');
   $('users-form').hidden=false;
   box.innerHTML='<p class="muted">Memuat daftar pengguna…</p>';
   try{
     const result=await window.pmoGithubStore.manageUsers('list');
-    const users=result.users||[];
-    box.innerHTML=users.length?users.map(u=>`<div class="archive-item"><span>${escHtml(u.email)}<small>${escHtml(u.role==='Owner'?'Owner':'Admin')} · dibuat ${escHtml(u.created_at?new Date(u.created_at).toLocaleDateString('id-ID'):'-')}${u.last_sign_in_at?' · terakhir masuk '+escHtml(new Date(u.last_sign_in_at).toLocaleDateString('id-ID')):''}</small></span>${u.role==='Owner'?'':'<span><button type="button" class="btn btn-secondary btn-sm" data-user-reset="'+escHtml(u.email)+'">Reset Password</button> <button type="button" class="btn btn-secondary btn-sm" data-user-delete="'+escHtml(u.id)+'" data-user-email="'+escHtml(u.email)+'">Hapus</button></span>'}</div>`).join(''):'<p class="muted">Belum ada pengguna Admin.</p>';
-    box.querySelectorAll('[data-user-delete]').forEach(btn=>btn.onclick=async()=>{
-      if(btn.dataset.armed!=='1'){btn.dataset.armed='1';btn.textContent='Yakin hapus? Klik lagi';return;}
-      btn.disabled=true;
-      try{await window.pmoGithubStore.manageUsers('delete',{id:btn.dataset.userDelete});notify('Pengguna '+btn.dataset.userEmail+' dihapus.');await refreshUsers();}
-      catch(e){showError(e.message||'Pengguna gagal dihapus.');btn.disabled=false;}
-    });
-    box.querySelectorAll('[data-user-reset]').forEach(btn=>btn.onclick=async()=>{
-      btn.disabled=true;
-      try{await window.pmoGithubStore.manageUsers('reset',{email:btn.dataset.userReset});notify('Tautan reset password dikirim ke '+btn.dataset.userReset+'.');}
-      catch(e){showError(e.message||'Tautan reset gagal dikirim.');}
-      finally{btn.disabled=false;}
-    });
+    usersCache=result.users||[];
+    renderUsers();
   }catch(e){
     const message=e.message||'';
     if(/tidak dikenal|belum aktif|SERVICE_ROLE|belum dikonfigurasi/i.test(message)){
@@ -29578,6 +29606,7 @@ async function refreshUsers(){
     }
   }
 }
+$('users-search').addEventListener('input',renderUsers);
 $('btn-users').onclick=async()=>{
   if(!window.pmoGithubStore.isOwner())return;
   $('users-dialog').showModal();
@@ -29605,6 +29634,107 @@ $('users-form').onsubmit=async e=>{
   finally{$('users-submit').disabled=false;}
 };
 
+/* ---------- Atur Kata Sandi pengguna (Owner) ---------- */
+let setpassTarget=null;
+function setpassShowPassword(show){
+  $('setpass-password').type=show?'text':'password';
+  $('setpass-confirm').type=show?'text':'password';
+  const toggle=$('setpass-password-toggle');
+  toggle.setAttribute('aria-pressed',String(show));
+  toggle.setAttribute('aria-label',show?'Sembunyikan kata sandi':'Tampilkan kata sandi');
+  toggle.innerHTML=show?EYE_OFF_SVG:EYE_SVG;
+}
+function openSetpass(id,email){
+  setpassTarget={id,email};
+  $('setpass-email').textContent=email;
+  $('setpass-password').value='';$('setpass-confirm').value='';
+  $('setpass-password').disabled=false;$('setpass-confirm').disabled=false;
+  $('setpass-random').disabled=false;$('setpass-submit').disabled=false;$('setpass-submit').hidden=false;
+  $('setpass-close').textContent='Batal';
+  $('setpass-error').textContent='';
+  $('setpass-success').hidden=true;$('setpass-success').textContent='';
+  $('setpass-resetmail-email').textContent=email;
+  $('setpass-resetmail').disabled=false;
+  $('setpass-resetmail-status').textContent='';
+  $('setpass-resetmail-status').classList.remove('setpass-resetmail-ok');
+  setpassShowPassword(false);
+  if(!$('setpass-dialog').open)$('setpass-dialog').showModal();
+  $('setpass-password').focus();
+}
+function clearSetpass(){
+  $('setpass-password').value='';$('setpass-confirm').value='';
+  setpassTarget=null;
+}
+$('setpass-dialog').addEventListener('close',clearSetpass);
+$('setpass-close').onclick=()=>$('setpass-dialog').close();
+$('setpass-password-toggle').onclick=()=>{
+  setpassShowPassword($('setpass-password').type==='password');
+  $('setpass-password').focus();
+};
+$('setpass-random').onclick=()=>{
+  const sets=['abcdefghjkmnpqrstuvwxyz','ABCDEFGHJKMNPQRSTUVWXYZ','23456789','!@#$%&*?'];
+  const pick=s=>s[crypto.getRandomValues(new Uint32Array(1))[0]%s.length];
+  const chars=sets.map(pick);
+  const all=sets.join('');
+  while(chars.length<16)chars.push(pick(all));
+  for(let i=chars.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[chars[i],chars[j]]=[chars[j],chars[i]];}
+  const generated=chars.join('');
+  $('setpass-password').value=generated;
+  $('setpass-confirm').value=generated;
+  $('setpass-error').textContent='';
+  setpassShowPassword(true);
+  $('setpass-copy').focus();
+};
+$('setpass-copy').onclick=async()=>{
+  const value=$('setpass-password').value;
+  if(!value){$('setpass-error').textContent='Isi atau buat kata sandi dulu, lalu salin.';$('setpass-password').focus();return;}
+  try{
+    await navigator.clipboard.writeText(value);
+    $('setpass-error').textContent='Kata sandi tersalin. Tempel untuk disampaikan ke pengguna.';
+  }catch(e){
+    setpassShowPassword(true);
+    $('setpass-password').select();
+    $('setpass-error').textContent='Salin otomatis gagal. Kata sandi ditampilkan, salin dengan Ctrl+C.';
+  }
+};
+$('setpass-resetmail').onclick=async()=>{
+  if(!setpassTarget)return;
+  const btn=$('setpass-resetmail'),status=$('setpass-resetmail-status');
+  btn.disabled=true;status.classList.remove('setpass-resetmail-ok');
+  status.textContent='Mengirim tautan reset ke '+setpassTarget.email+'…';
+  try{
+    await window.pmoGithubStore.manageUsers('reset',{email:setpassTarget.email});
+    status.textContent='Tautan reset sudah dikirim ke '+setpassTarget.email+'. Pengguna dapat mengatur kata sandi barunya lewat tautan itu.';
+    status.classList.add('setpass-resetmail-ok');
+    notify('Tautan reset password dikirim ke '+setpassTarget.email+'.');
+  }catch(err){
+    status.textContent=err.message||'Tautan reset gagal dikirim. Coba lagi.';
+  }finally{btn.disabled=false;}
+};
+$('setpass-form').onsubmit=async e=>{
+  e.preventDefault();
+  if(!setpassTarget)return;
+  const password=$('setpass-password').value;
+  const error=$('setpass-error');
+  if(password.length<8){error.textContent='Kata sandi minimal 8 karakter.';$('setpass-password').focus();return;}
+  if(password!==$('setpass-confirm').value){error.textContent='Kata sandi baru dan ulangannya tidak sama.';$('setpass-confirm').focus();return;}
+  $('setpass-submit').disabled=true;$('setpass-random').disabled=true;error.textContent='Menyimpan kata sandi…';
+  try{
+    await window.pmoGithubStore.manageUsers('set-password',{id:setpassTarget.id,password});
+    error.textContent='';
+    const success=$('setpass-success');
+    success.textContent='Kata sandi '+setpassTarget.email+' berhasil diubah. Sampaikan kata sandi ini ke pengguna, dia dapat menggantinya sendiri setelah masuk.';
+    success.hidden=false;
+    $('setpass-password').disabled=true;$('setpass-confirm').disabled=true;
+    $('setpass-submit').hidden=true;
+    $('setpass-close').textContent='Selesai';
+    notify('Kata sandi '+setpassTarget.email+' berhasil diubah.');
+  }catch(err){
+    error.textContent=err.message||'Kata sandi gagal diubah.';
+    $('setpass-submit').disabled=false;$('setpass-random').disabled=false;
+  }
+};
+
 /* ---------- Pengaturan Email PIC (khusus admin) ---------- */
 function picEmailRows() {
   const counts = {};
@@ -29626,10 +29756,24 @@ function renderPicEmails() {
 }
 $('btn-pic-emails').onclick = async () => {
   if (!window.pmoGithubStore.isAdmin()) return;
+  const dialog = $('pic-emails-dialog'), list = $('pic-emails-list');
+  const saveBtn = $('pic-emails-save'), addBtn = $('pic-emails-add');
   $('pic-emails-error').textContent = '';
-  $('pic-emails-dialog').showModal();
-  try { state.picEmails = await window.pmoGithubStore.readPicEmails(); } catch (e) { state.picEmails = state.picEmails || {}; }
-  renderPicEmails();
+  list.innerHTML = '<p class="muted" role="status">Memuat daftar PIC…</p>';
+  list.setAttribute('aria-busy', 'true');
+  saveBtn.disabled = true; addBtn.disabled = true;
+  dialog.showModal();
+  try {
+    state.picEmails = await window.pmoGithubStore.readPicEmails();
+    renderPicEmails();
+    saveBtn.disabled = false; addBtn.disabled = false;
+  } catch (e) {
+    state.picEmails = state.picEmails || {};
+    renderPicEmails();
+    $('pic-emails-error').textContent = 'Daftar email tersimpan belum dapat dimuat, jadi tombol Simpan dan Tambah PIC dimatikan dulu supaya email yang sudah ada tidak tertimpa. Tutup dialog ini lalu buka lagi.';
+  } finally {
+    list.removeAttribute('aria-busy');
+  }
 };
 $('pic-emails-list').addEventListener('click', async e => {
   const btn = e.target.closest('.pic-email-test');
