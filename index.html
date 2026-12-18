@@ -34,6 +34,11 @@
             <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="settings-menu" id="settings-menu" role="menu" aria-label="Menu Pengaturan" hidden>
+            <button class="menu-item" id="btn-kirim-email" type="button" role="menuitem" hidden>
+              <span class="menu-icon send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.5 2.5-9.8 9.8"/><path d="M21.5 2.5 15 21.5l-3.3-9.2-9.2-3.3Z"/></svg></span>
+              <span class="menu-text"><strong>Kirim Email</strong><small>Preview isi email, lalu kirim sekarang</small></span>
+              <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
             <button class="menu-item" id="btn-pic-emails" type="button" role="menuitem" hidden>
               <span class="menu-icon mail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
               <span class="menu-text"><strong>Pengaturan Email PIC</strong><small>Alamat email dan test kirim ke PIC</small></span>
@@ -201,6 +206,41 @@
 <dialog id="users-dialog" class="archive-dialog"><h2>Kelola Pengguna <span id="users-count" class="row-count"></span></h2><p class="muted">Akun Admin dapat mengunggah dan menghapus arsip. Owner adalah yussacks@gmail.com dan tidak dapat dihapus atau dinonaktifkan.</p><input id="users-search" class="search-field" type="search" placeholder="Cari pengguna berdasarkan email…" autocomplete="off" aria-label="Cari pengguna"><div id="users-list"></div><form id="users-form"><label for="users-email">Email atau nama pengguna Admin baru</label><input id="users-email" class="search-field" type="text" autocomplete="off" placeholder="mis. julianto.ardiyansah" required><label for="users-password">Kata sandi awal (minimal 8 karakter)</label><span class="password-field"><input id="users-password" class="search-field" type="password" autocomplete="new-password" required><button id="users-password-toggle" class="password-toggle" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></span><p id="users-error" role="status" aria-live="polite" class="muted"></p><div class="dialog-actions"><button id="users-close" type="button" class="btn btn-secondary">Tutup</button><button id="users-submit" type="submit" class="btn btn-primary">Buat Akun Admin</button></div></form></dialog>
 <dialog id="setpass-dialog" class="archive-dialog"><h2>Atur Kata Sandi Baru</h2><p class="muted">Kata sandi baru untuk <strong id="setpass-email"></strong>. Sampaikan kata sandi ini ke pengguna, dia dapat menggantinya sendiri setelah masuk. Kata sandi lama pengguna tidak dapat dilihat, hanya dapat diganti.</p><form id="setpass-form"><label for="setpass-password">Kata sandi baru (minimal 8 karakter)</label><span class="password-field"><input id="setpass-password" class="search-field" type="password" autocomplete="new-password" required><button id="setpass-password-toggle" class="password-toggle" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></span><label for="setpass-confirm">Ulangi kata sandi baru</label><input id="setpass-confirm" class="search-field" type="password" autocomplete="new-password" required><div class="setpass-tools"><button id="setpass-random" type="button" class="btn btn-secondary">Buat acak</button><button id="setpass-copy" type="button" class="btn btn-secondary">Salin kata sandi</button></div><p id="setpass-error" role="status" aria-live="polite" class="muted"></p><p id="setpass-success" role="status" aria-live="polite" class="setpass-success" hidden></p><div class="setpass-resetmail"><p class="muted">Atau kirim tautan reset kata sandi ke email pengguna: <strong id="setpass-resetmail-email"></strong>. Pengguna mengatur kata sandi barunya sendiri lewat tautan itu.</p><button id="setpass-resetmail" type="button" class="btn btn-secondary">Kirim Tautan Reset ke Email</button><p id="setpass-resetmail-status" role="status" aria-live="polite" class="muted"></p></div><div class="dialog-actions"><button id="setpass-close" type="button" class="btn btn-secondary">Batal</button><button id="setpass-submit" type="submit" class="btn btn-primary">Simpan Kata Sandi</button></div></form></dialog>
 <dialog id="pic-emails-dialog" class="archive-dialog"><h2>Pengaturan Email PIC</h2><p class="muted">Atur email tiap PIC untuk pengingat task overdue. Nama dicocokkan tanpa memperhatikan huruf besar/kecil dan spasi berlebih, jadi Dedik, dedik, dan DedIk dianggap PIC yang sama. Daftar di bawah diambil dari PIC pada data yang sedang dimuat.</p><div id="pic-emails-list"></div><div class="pic-email-add"><input id="pic-emails-new-name" class="search-field" type="text" placeholder="Nama PIC" autocomplete="off"><input id="pic-emails-new-email" class="search-field" type="email" placeholder="email@contoh.com" autocomplete="off"><button id="pic-emails-add" type="button" class="btn btn-secondary">Tambah PIC</button></div><p id="pic-emails-error" role="status" aria-live="polite" class="muted"></p><div class="dialog-actions"><button id="pic-emails-close" type="button" class="btn btn-secondary">Tutup</button><button id="pic-emails-save" type="button" class="btn btn-primary">Simpan</button></div></dialog>
+<dialog id="kirim-email-dialog" class="archive-dialog">
+  <h2>Kirim Email</h2>
+  <p class="muted">Lihat dulu isi emailnya persis seperti yang akan diterima, lalu kirim sekarang bila sudah pas. Isi email disusun dari data Weekly Update terbaru.</p>
+  <div class="kirim-email-controls">
+    <div class="kirim-email-field">
+      <label for="kirim-email-type">Jenis email</label>
+      <select id="kirim-email-type" class="search-field">
+        <option value="anto">Rekap Task Belum Selesai (Pak Anto)</option>
+        <option value="pmo">Rekap Task Overdue (PMO)</option>
+        <option value="pic">Reminder PIC (task overdue)</option>
+      </select>
+    </div>
+    <div class="kirim-email-field" id="kirim-email-pic-row" hidden>
+      <label for="kirim-email-pic">PIC</label>
+      <select id="kirim-email-pic" class="search-field"></select>
+    </div>
+  </div>
+  <div class="kirim-email-meta" id="kirim-email-meta" hidden>
+    <div class="kirim-email-meta-row"><span>Subjek</span><strong id="kirim-email-subject"></strong></div>
+    <div class="kirim-email-meta-row"><span>Kepada</span><strong id="kirim-email-to"></strong></div>
+    <div class="kirim-email-meta-row"><span>Ringkasan</span><strong id="kirim-email-counts"></strong></div>
+  </div>
+  <div class="kirim-email-state" id="kirim-email-state" role="status" aria-live="polite" hidden>
+    <p id="kirim-email-state-text"></p>
+    <button id="kirim-email-retry" type="button" class="btn btn-secondary" hidden>Coba Lagi</button>
+  </div>
+  <iframe id="kirim-email-frame" title="Preview isi email" sandbox="" width="800" height="520" hidden></iframe>
+  <p id="kirim-email-status" role="status" aria-live="polite" class="muted"></p>
+  <p class="muted kirim-email-note">Note: jadwal otomatis Senin pukul 12.00 WIB tetap berjalan. Kirim sekarang hanya mengirim satu email tambahan di luar jadwal itu.</p>
+  <div class="dialog-actions kirim-email-actions">
+    <button id="kirim-email-close" type="button" class="btn btn-secondary">Tutup</button>
+    <button id="kirim-email-test" type="button" class="btn btn-secondary">Kirim ke Email Saya (tes)</button>
+    <button id="kirim-email-send" type="button" class="btn btn-primary">Kirim Sekarang</button>
+  </div>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>

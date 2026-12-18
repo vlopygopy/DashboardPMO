@@ -888,3 +888,38 @@ table.odoo-assignee-table tr.odoo-assignee-group-start td{
 .setpass-resetmail p{margin:0 0 10px;overflow-wrap:anywhere}
 .setpass-resetmail .setpass-resetmail-ok{margin-top:10px;color:#0b6e4f;font-weight:700}
 .setpass-success{margin-top:14px;padding:12px 14px;border:2.5px solid var(--ink,#26203a);border-radius:13px;background:#c9f2dd;color:var(--ink,#26203a);font-weight:700;overflow-wrap:anywhere}
+
+/* Kirim Email: preview di dalam dashboard sebelum kirim sekarang.
+   Dialog lebih lebar dari dialog lain karena preview email berisi
+   tabel; meta subjek/tujuan di kotak krem putus-putus yang sama
+   bahasanya dengan baris PIC, iframe putih bergaris tinta. */
+.menu-icon.send{background:#ffe9bd;color:#8a5a00}
+#kirim-email-dialog{width:min(860px,94vw);max-height:92vh}
+.kirim-email-controls{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px}
+.kirim-email-field{flex:1 1 260px;min-width:0}
+.kirim-email-field label{display:block;margin:0 0 8px}
+.kirim-email-field .search-field{width:100%}
+.kirim-email-meta{margin-top:16px;padding:14px 16px;background:var(--cream,#fff3d6);
+  border:2.5px dashed var(--ink,#26203a);border-radius:16px}
+.kirim-email-meta-row{display:flex;gap:12px;padding:3px 0;font-size:13.5px;line-height:1.5}
+.kirim-email-meta-row span{flex:0 0 84px;font-weight:700;color:var(--muted-foreground)}
+.kirim-email-meta-row strong{flex:1 1 auto;min-width:0;color:var(--ink);overflow-wrap:anywhere}
+.kirim-email-state{margin-top:16px;padding:22px 18px;text-align:center;
+  border:2.5px dashed var(--dash,#e5d9c3);border-radius:16px;background:#fffaf0}
+.kirim-email-state p{margin:0;font-size:14px;font-weight:700;color:var(--ink-soft);line-height:1.55}
+.kirim-email-state .btn{margin-top:14px}
+#kirim-email-frame{display:block;width:100%;height:min(40vh,440px);margin-top:16px;
+  border:2.5px solid var(--ink,#26203a);border-radius:16px;background:#fff}
+#kirim-email-status{margin-top:12px;font-weight:700;overflow-wrap:anywhere}
+.kirim-email-note{margin-top:10px}
+.kirim-email-actions{flex-wrap:wrap}
+.kirim-email-actions .btn{white-space:normal;line-height:1.3;text-align:center}
+#kirim-email-send[data-armed="1"]{background:var(--rose,#c81e2b);color:#fff;flex:1 1 100%;overflow-wrap:anywhere}
+#kirim-email-send[data-armed="1"]:not(:disabled):hover{background:#a81624}
+@media(max-width:700px){
+  #kirim-email-dialog{width:min(860px,94vw)}
+  #kirim-email-frame{height:36vh}
+  .kirim-email-meta-row{flex-direction:column;gap:1px}
+  .kirim-email-meta-row span{flex:none}
+  .kirim-email-actions .btn{flex:1 1 100%}
+}
