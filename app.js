@@ -29561,7 +29561,8 @@ function userRowHtml(u){
       ?'<button type="button" class="btn btn-secondary btn-sm" data-user-unban="'+escHtml(u.id)+'" data-user-email="'+escHtml(u.email)+'">Aktifkan</button>'
       :'<button type="button" class="btn btn-secondary btn-sm" data-user-ban="'+escHtml(u.id)+'" data-user-email="'+escHtml(u.email)+'">Nonaktifkan</button>')
     +'<button type="button" class="btn btn-secondary btn-sm" data-user-delete="'+escHtml(u.id)+'" data-user-email="'+escHtml(u.email)+'">Hapus</button></span>';
-  return '<div class="archive-item user-item"><span class="user-main"><strong>'+escHtml(u.email)+'</strong> '+badges+'<small>'+escHtml(meta)+'</small></span>'+actions+'</div>';
+  const emailHtml=escHtml(u.email).replace(/([@.])/g,'$1<wbr>');
+  return '<div class="archive-item user-item"><span class="user-main"><span class="user-head"><strong class="user-email">'+emailHtml+'</strong><span class="user-badges">'+badges+'</span></span><small class="user-meta">'+escHtml(meta)+'</small></span>'+actions+'</div>';
 }
 function renderUsers(){
   const box=$('users-list');
