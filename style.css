@@ -923,3 +923,161 @@ table.odoo-assignee-table tr.odoo-assignee-group-start td{
   .kirim-email-meta-row span{flex:none}
   .kirim-email-actions .btn{flex:1 1 100%}
 }
+
+/* =====================================================================
+   Varian B "Garang" (pilihan Yussack, 22 Des 2026): header navy pekat
+   #0a1e46 dengan garis 4 warna logo MNC di bawahnya, halaman biru-abu
+   dingin #e8edf7, tinta navy #0d1b3e, bayangan offset 7px. Empat kartu
+   KPI memakai keluarga 4 warna logo MNC (biru #223c77, merah #ee3524,
+   hijau #3f9244, kuning #ffd200) dalam versi lebih jenuh: biru #1440a0,
+   merah #e02012, hijau #00873c, amber #ffb400. Alasan (R-31): identitas
+   perusahaan terbaca dari header dan kartu pertama yang dilihat, status
+   tetap satu warna satu makna di kartu, grafik (token cssToken), dan
+   pill tabel; teks per kartu dipilih untuk kontras AA (putih di biru
+   9,25:1, merah 4,79:1, hijau 4,63:1; navy di amber 9,47:1).
+   Token --report-* tidak diubah: itu kertas cetak PDF/PPT.
+   ===================================================================== */
+:root{
+  --ink:#0d1b3e;
+  --background:#e8edf7;
+  --foreground:#0d1b3e;
+  --card:#ffffff;
+  --primary:#1440a0;
+  --primary-foreground:#ffffff;
+  --secondary:#ffffff;
+  --muted:#dbe4f5;
+  --muted-foreground:#3f4f78;
+  --ink-soft:#22335e;
+  --accent:#ffe1a8;
+  --border:#c3d0ea;
+  --emerald:#00873c;
+  --amber:#ffb400;
+  --cyan:#1440a0;
+  --violet:#e02012;
+  --rose:#c21408;
+  --yellow:#ffb400;
+  --yellow-soft:#ffc94d;
+  --cream:#e3ebfb;
+  --dash:#b9c9e8;
+  --shadow-popover:7px 7px 0 var(--ink);
+  --chart-0:#1440a0;
+  --chart-1:#e02012;
+  --chart-2:#00873c;
+  --chart-3:#ffb400;
+  --chart-4:#223c77;
+}
+::selection{background:var(--yellow);color:var(--ink)}
+:focus-visible{outline:3px solid #e02012;outline-offset:2px}
+.topbar :focus-visible{outline-color:#ffb400}
+.btn-primary:not(:disabled):hover{background:#0f3382}
+.btn:disabled{background:#d7deee;color:#4c5c84;box-shadow:2px 2px 0 rgba(13,27,62,.45)}
+
+/* ---------- Header navy + garis 4 warna logo ---------- */
+.topbar{background:#0a1e46;border-bottom:0}
+.topbar::after{content:"";display:block;height:7px;
+  background:linear-gradient(to right,#1440a0 0 25%,#e02012 25% 50%,#00873c 50% 75%,#ffb400 75% 100%)}
+body.scrolled .topbar{box-shadow:0 5px 0 rgba(13,27,62,.9)}
+.brand h1{color:#fff}
+.brand p{color:#a9bde0}
+.top-actions .data-badge{background:transparent;border-color:#5b76b8;color:#dbe6fb;
+  box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+.topbar .btn-secondary{background:transparent;color:#fff;border-color:#8fa8d8;
+  box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+.topbar .btn-secondary:not(:disabled):hover{background:rgba(255,255,255,.12)}
+.topbar .btn-settings[aria-expanded="true"],
+.topbar .btn-settings[aria-expanded="true"]:hover{background:rgba(255,255,255,.16);
+  box-shadow:1px 1px 0 rgba(0,0,0,.45)}
+#btn-admin{background:#e02012;color:#fff;border-color:var(--ink);
+  box-shadow:3px 3px 0 var(--ink)}
+#btn-admin:not(:disabled):hover{background:#c21408}
+.settings-menu{box-shadow:7px 7px 0 var(--ink)}
+.menu-icon.send{background:#ffe9b8;color:#7a4a00}
+.menu-icon.mail{background:#d3e2fb;color:#1440a0}
+.menu-icon.users{background:#d2efdd;color:#067a36}
+
+/* ---------- Panel, unggah, filter ---------- */
+.panel,.upload,.upload-progress,.filter-panel,.chart-panel,.table-panel,
+.generated-diagram,.pivot-row{box-shadow:7px 7px 0 var(--ink)}
+.alert-error{background:#fde3e0;color:#7f1408;box-shadow:5px 5px 0 rgba(194,20,8,.35)}
+.upload-progress-track{background:#dbe4f5}
+.upload-progress-fill{background:repeating-linear-gradient(45deg,rgba(13,27,62,.35) 0 10px,transparent 10px 20px),#ffb400}
+.upload-progress.is-error .upload-progress-fill{background:repeating-linear-gradient(45deg,rgba(127,20,8,.4) 0 10px,transparent 10px 20px),#e02012}
+.search-field::placeholder{color:#64739a}
+.multi-menu,.project-popover{box-shadow:7px 7px 0 var(--ink)}
+
+/* ---------- Strip perhatian ---------- */
+.attention{background:#fff;border-left:12px solid #e02012;box-shadow:7px 7px 0 var(--ink)}
+.attention h2{color:#b31206}
+
+/* ---------- KPI blok warna logo ---------- */
+.kpi{border-radius:18px;box-shadow:7px 7px 0 var(--ink)}
+.kpi:nth-child(1){background:#1440a0;color:#fff}
+.kpi:nth-child(2){background:#e02012;color:#fff}
+.kpi:nth-child(3){background:#00873c;color:#fff}
+.kpi:nth-child(4){background:#ffb400;color:var(--ink)}
+.kpi-progress{background:rgba(255,255,255,.35)}
+.kpi-progress>span{background:repeating-linear-gradient(45deg,#ffb400 0 10px,#e69c00 10px 20px)}
+
+/* ---------- Tabel & pill status ---------- */
+table.task-table th{background:#0a1e46;color:#fff}
+table.task-table td{border-bottom:2px solid #d5def2}
+table.task-table tbody tr:nth-child(even) td{background:#f2f6fd}
+table.task-table tbody tr:nth-child(even) td.project-cell{background:#f2f6fd}
+/* Pill status solid persis warna kartu KPI (permintaan 22 Des 2026):
+   DONE hijau completion #00873c, IN PROGRESS amber #ffb400,
+   TODO biru projects #1440a0, BACKLOG merah total tasks #e02012.
+   Teks putih di hijau/merah/biru (4,63:1 / 4,79:1 / 9,25:1),
+   navy di amber (9,47:1), semua AA. Grafik membaca token yang sama
+   lewat cssToken di app.js, jadi satu status satu warna di mana pun. */
+.status-DONE{background:#00873c;color:#fff}
+.status-INPROGRESS{background:#ffb400;color:var(--ink)}
+.status-TODO{background:#1440a0;color:#fff}
+.status-BACKLOG{background:#e02012;color:#fff}
+.tone-amber{color:#7a4a00;background:#ffe9b8}
+.pager-current{color:#ffb400}
+
+/* ---------- Screenshot, diagram, Odoo ---------- */
+.shot-empty{color:#5b76b8}
+.shot-empty p{color:#3f4f78}
+.grid-squares span{background:#dbe4f5;border-color:rgba(13,27,62,.25)}
+@keyframes grid-squares-wave{
+  0%,100%{background:#dbe4f5;transform:scale(.88)}
+  30%{background:#ffb400;transform:scale(1)}
+  50%{background:var(--peak);transform:scale(1.16)}
+  70%{background:#ffb400;transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){.grid-squares span{background:#ffb400}}
+.odoo-stage-backlog{background:#e02012;color:#fff}
+.odoo-stage-todo{background:#1440a0;color:#fff}
+.odoo-stage-development{background:#ffb400;color:var(--ink)}
+.odoo-stage-qa{background:#d2efdd;color:#065f46}
+.odoo-stage-uat{background:#ffe1a8;color:#6b4200}
+.odoo-stage-deploy{background:#bfe8cf;color:#065f46}
+
+/* ---------- Dialog, toast, error ---------- */
+.archive-dialog,.export-dialog{box-shadow:8px 8px 0 var(--ink)}
+dialog::backdrop{background:rgba(13,27,62,.55)}
+.password-toggle:focus-visible{outline-color:#e02012}
+.archive-item:hover{background:#f2f6fd}
+.pic-email-test{background:#d3e2fb;color:#0f3382}
+.pic-email-test:not(:disabled):hover{background:#bcd2f7}
+.pic-email-test:disabled{background:#d7deee;color:#4c5c84}
+.notice{color:#e8edf7;box-shadow:5px 5px 0 rgba(13,27,62,.35)}
+#error-box{background:#fde3e0;color:#7f1408}
+#error-box::backdrop{background:rgba(13,27,62,.35)}
+.user-badge.is-owner{background:#ffb400}
+.user-badge.is-admin{background:#d3e2fb}
+.user-badge.is-self{background:#e3ebfb}
+.user-badge.is-active{background:#d2efdd}
+.user-badge.is-banned{background:#fbd5d0}
+.setpass-resetmail .setpass-resetmail-ok{color:#067a36}
+.setpass-success{background:#d2efdd}
+.kirim-email-state{background:#f2f6fd}
+#kirim-email-send[data-armed="1"]:not(:disabled):hover{background:#a81624}
+
+/* ---------- Mobile: bayangan mengecil, identitas sama ---------- */
+@media(max-width:700px){
+  .panel,.chart-panel,.table-panel,.filter-panel,.upload,.upload-progress,
+  .generated-diagram,.pivot-row,.attention{box-shadow:4px 4px 0 var(--ink)}
+  .kpi{box-shadow:4px 4px 0 var(--ink)}
+}
