@@ -146,11 +146,18 @@
         <div class="table-heading"><h3>Daftar task</h3><span class="row-count" id="row-count">Showing 0 rows</span></div>
         <div class="table-actions">
           <span class="export-note">Export aktif setelah ada data.</span>
-          <button class="btn btn-primary btn-sm" id="btn-pdf" type="button" disabled>Export PDF</button>
+          <input id="ppt-template-input" type="file" accept=".pptx" aria-label="File template PPT" hidden>
+          <button class="btn btn-primary btn-sm" id="btn-ppt-template" type="button" hidden>Upload PPT</button>
           <button class="btn btn-secondary btn-sm" id="btn-ppt" type="button" disabled>Export PPT</button>
+          <button class="btn btn-secondary btn-sm" id="btn-pdf" type="button" disabled>Export PDF</button>
           <button class="btn btn-secondary btn-sm" id="btn-xlsx" type="button" disabled>Export Excel</button>
           <button class="btn btn-secondary btn-sm" id="btn-csv" type="button" disabled>Export CSV</button>
         </div>
+      </div>
+      <div class="ppt-template-meta">
+        <span class="ppt-template-label">Template PPT (Page 2 &amp; 9)</span>
+        <span id="ppt-template-info">Memuat info template PPT…</span>
+        <span id="ppt-template-status" role="status" aria-live="polite" hidden></span>
       </div>
       <div class="table-scroll">
         <table class="task-table">
@@ -216,11 +223,16 @@
         <option value="anto">Rekap Task Belum Selesai (Pak Anto)</option>
         <option value="pmo">Rekap Task Overdue (PMO)</option>
         <option value="pic">Reminder PIC (task overdue)</option>
+        <option value="atasan">Rekap Atasan PIC (task belum DONE timnya)</option>
       </select>
     </div>
     <div class="kirim-email-field" id="kirim-email-pic-row" hidden>
       <label for="kirim-email-pic">PIC</label>
       <select id="kirim-email-pic" class="search-field"></select>
+    </div>
+    <div class="kirim-email-field" id="kirim-email-atasan-row" hidden>
+      <label for="kirim-email-atasan">Atasan</label>
+      <select id="kirim-email-atasan" class="search-field"></select>
     </div>
   </div>
   <div class="kirim-email-meta" id="kirim-email-meta" hidden>
@@ -234,7 +246,7 @@
   </div>
   <iframe id="kirim-email-frame" title="Preview isi email" sandbox="" width="800" height="520" hidden></iframe>
   <p id="kirim-email-status" role="status" aria-live="polite" class="muted"></p>
-  <p class="muted kirim-email-note">Note: jadwal otomatis Senin pukul 12.00 WIB tetap berjalan. Kirim sekarang hanya mengirim satu email tambahan di luar jadwal itu.</p>
+  <p class="muted kirim-email-note">Note: jadwal otomatis Rabu pukul 12.00 WIB tetap berjalan. Kirim sekarang hanya mengirim satu email tambahan di luar jadwal itu.</p>
   <div class="dialog-actions kirim-email-actions">
     <button id="kirim-email-close" type="button" class="btn btn-secondary">Tutup</button>
     <button id="kirim-email-test" type="button" class="btn btn-secondary">Kirim ke Email Saya (tes)</button>

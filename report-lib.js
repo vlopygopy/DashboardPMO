@@ -227,3 +227,142 @@ async function fitReportImage(data) {
 }
 const YA=fitReportImage;
 window.pmoExport={generateWeeklyPpt:GA,openWeeklyReport:sA,fitReportImage:YA,groupProjectTasks:n,projectRowSpans:L,exportFile:JA,safeCell:P};})();
+
+/* PPT-TEMPLATE-START */
+/* Upload PPT: page 2 (New Project Status) dan page 9 (Odoo ERP
+   Implementation) dari PPTX yang diunggah Admin disalin apa adanya ke
+   hasil Export PPT, menggantikan slide New Project dan slide Odoo hasil
+   generate (slide Odoo hasil generate berada di posisi 9 bila deck berisi
+   11 halaman seperti file mingguan aslinya). Penyalinan di level XML:
+   slide, layout, master, theme, dan media yang dirujuk ikut disalin
+   dengan nama part baru dan relasi dipetakan ulang. Notes slide tidak
+   ikut disalin. */
+function createApplyPptTemplate(JSZip) {
+  const relsPath = (part) => {
+    const i = part.lastIndexOf('/');
+    return (i < 0 ? '_rels/' : part.slice(0, i + 1) + '_rels/') + part.slice(i + 1) + '.rels';
+  };
+  const parseRels = (xml) => [...String(xml || '').matchAll(/<Relationship\s+([^>]*?)\/>/g)].map((m) => {
+    const attr = (name) => (m[1].match(new RegExp(name + '="([^"]*)"')) || [])[1] || '';
+    return { id: attr('Id'), type: attr('Type'), target: attr('Target'), mode: attr('TargetMode') };
+  });
+  const resolveTarget = (fromPart, target) => {
+    if (target.startsWith('/')) return target.slice(1);
+    const parts = fromPart.split('/').slice(0, -1);
+    for (const seg of target.split('/')) {
+      if (seg === '..') parts.pop();
+      else if (seg && seg !== '.') parts.push(seg);
+    }
+    return parts.join('/');
+  };
+  const relativeTarget = (fromPart, toPart) => {
+    const from = fromPart.split('/').slice(0, -1);
+    const to = toPart.split('/');
+    let i = 0;
+    while (i < from.length && i < to.length - 1 && from[i] === to[i]) i++;
+    return '../'.repeat(from.length - i) + to.slice(i).join('/');
+  };
+  const escAttr = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  async function slideOrder(zip) {
+    const presFile = zip.file('ppt/presentation.xml');
+    const relsFile = zip.file('ppt/_rels/presentation.xml.rels');
+    if (!presFile || !relsFile) throw new Error('File PPT tidak valid: presentation.xml tidak ditemukan.');
+    const pres = await presFile.async('string');
+    const rels = new Map(parseRels(await relsFile.async('string')).map((r) => [r.id, r]));
+    const order = [...pres.matchAll(/<p:sldId\s[^>]*r:id="([^"]+)"/g)]
+      .map((m) => rels.get(m[1]))
+      .filter(Boolean)
+      .map((r) => resolveTarget('ppt/presentation.xml', r.target));
+    if (!order.length) throw new Error('File PPT tidak valid: daftar halaman kosong.');
+    return order;
+  }
+  async function slideText(zip, part) {
+    const f = zip.file(part);
+    if (!f) return '';
+    const xml = await f.async('string');
+    return [...xml.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => m[1]).join(' ');
+  }
+  return async function applyPptTemplate(generated, template) {
+    const gen = await JSZip.loadAsync(generated);
+    const tpl = await JSZip.loadAsync(template);
+    const tplOrder = await slideOrder(tpl);
+    if (tplOrder.length < 9) throw new Error('Template PPT harus berisi minimal 9 halaman (page 2 dan page 9 dipakai).');
+    const genOrder = await slideOrder(gen);
+    if (genOrder.length < 2) throw new Error('Hasil Export PPT tidak valid.');
+    let odooIndex = -1;
+    for (let i = 0; i < genOrder.length; i++) {
+      const text = await slideText(gen, genOrder[i]);
+      if (/Odoo/i.test(text) && /ERP Implementation/i.test(text)) { odooIndex = i; break; }
+    }
+    if (odooIndex < 0) odooIndex = genOrder.length >= 9 ? 8 : -1;
+    if (odooIndex < 0) throw new Error('Slide Odoo pada hasil Export PPT tidak ditemukan.');
+
+    let contentTypes = await gen.file('[Content_Types].xml').async('string');
+    const tplContentTypes = await tpl.file('[Content_Types].xml').async('string');
+    const tplOverrides = new Map([...tplContentTypes.matchAll(/<Override\s+PartName="\/([^"]+)"\s+ContentType="([^"]+)"/g)].map((m) => [m[1], m[2]]));
+    const tplDefaults = new Map([...tplContentTypes.matchAll(/<Default\s+Extension="([^"]+)"\s+ContentType="([^"]+)"/g)].map((m) => [m[1].toLowerCase(), m[2]]));
+    const ensureContentType = (part, srcPart) => {
+      const override = tplOverrides.get(srcPart);
+      if (override) {
+        if (!contentTypes.includes('PartName="/' + part + '"')) {
+          contentTypes = contentTypes.replace('</Types>', '<Override PartName="/' + part + '" ContentType="' + override + '"/></Types>');
+        }
+        return;
+      }
+      const ext = (part.split('.').pop() || '').toLowerCase();
+      if (ext && !new RegExp('Extension="' + ext + '"', 'i').test(contentTypes) && tplDefaults.get(ext)) {
+        contentTypes = contentTypes.replace('</Types>', '<Default Extension="' + ext + '" ContentType="' + tplDefaults.get(ext) + '"/></Types>');
+      }
+    };
+    const copied = new Map();
+    async function copyPart(srcPart) {
+      if (copied.has(srcPart)) return copied.get(srcPart);
+      const file = tpl.file(srcPart);
+      if (!file) throw new Error('Bagian template PPT tidak ditemukan: ' + srcPart);
+      const dot = srcPart.lastIndexOf('.');
+      const stem = dot > 0 ? srcPart.slice(0, dot) : srcPart;
+      const ext = dot > 0 ? srcPart.slice(dot) : '';
+      let dest = stem + '-tpl' + ext;
+      let n = 2;
+      while (gen.file(dest)) dest = stem + '-tpl' + (n++) + ext;
+      copied.set(srcPart, dest);
+      gen.file(dest, await file.async('uint8array'), { createFolders: false });
+      ensureContentType(dest, srcPart);
+      await copyRels(srcPart, dest);
+      return dest;
+    }
+    async function copyRels(srcPart, destPart) {
+      const relsFile = tpl.file(relsPath(srcPart));
+      if (!relsFile) return;
+      const rels = parseRels(await relsFile.async('string'));
+      const out = [];
+      for (const rel of rels) {
+        if (/notesSlide$/.test(rel.type)) continue;
+        if (rel.mode === 'External') { out.push(rel); continue; }
+        const targetSrc = resolveTarget(srcPart, rel.target);
+        const targetDest = await copyPart(targetSrc);
+        out.push({ ...rel, target: relativeTarget(destPart, targetDest) });
+      }
+      const xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        out.map((r) => '<Relationship Id="' + escAttr(r.id) + '" Type="' + escAttr(r.type) + '" Target="' + escAttr(r.target) + '"' +
+          (r.mode ? ' TargetMode="' + escAttr(r.mode) + '"' : '') + '/>').join('') + '</Relationships>';
+      gen.file(relsPath(destPart), xml, { createFolders: false });
+    }
+    async function replaceSlide(srcPart, destPart) {
+      const file = tpl.file(srcPart);
+      if (!file) throw new Error('Halaman template PPT tidak ditemukan: ' + srcPart);
+      gen.file(destPart, await file.async('uint8array'), { createFolders: false });
+      await copyRels(srcPart, destPart);
+    }
+    await replaceSlide(tplOrder[1], genOrder[1]);
+    await replaceSlide(tplOrder[8], genOrder[odooIndex]);
+    gen.file('[Content_Types].xml', contentTypes, { createFolders: false });
+    const bytes = await gen.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+    return new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
+  };
+}
+if (typeof window !== 'undefined' && window.JSZip && window.pmoExport) {
+  window.pmoExport.applyPptTemplate = createApplyPptTemplate(window.JSZip);
+}
+/* PPT-TEMPLATE-END */

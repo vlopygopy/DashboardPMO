@@ -1510,15 +1510,26 @@ window.pmoGithubStore = (() => {
     if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
     return workerRequest('/email-options', {});
   }
-  async function emailPreview(type, pic) {
+  async function emailPreview(type, pic, supervisor) {
     if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
-    return workerRequest('/email-preview', { type, ...(pic ? { pic } : {}) });
+    return workerRequest('/email-preview', { type, ...(pic ? { pic } : {}), ...(supervisor ? { supervisor } : {}) });
   }
-  async function emailSend(type, pic, test) {
+  async function emailSend(type, pic, test, supervisor) {
     if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
-    return workerRequest('/email-send', { type, ...(pic ? { pic } : {}), test: Boolean(test) });
+    return workerRequest('/email-send', { type, ...(pic ? { pic } : {}), ...(supervisor ? { supervisor } : {}), test: Boolean(test) });
   }
-  return { read, archives, save, deleteArchives, login, logout, recoverPassword, updatePassword, initAuth, manageUsers, readPicEmails, savePicEmails, testEmail, emailOptions, emailPreview, emailSend, expandEmail, isRecovery: () => recoveryPending, onRecovery: (fn) => { recoveryHandler = fn; }, isOwner: () => (session?.user?.email || '').toLowerCase() === OWNER_EMAIL, isAdmin: () => Boolean(session), latestId: () => latestId, currentId: () => currentId, lastFallback: () => fallbackInfo };
+  async function uploadPptTemplate(file) {
+    if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
+    if (!file || file.size > 10 * 1024 * 1024) throw new Error('Ukuran file PPT maksimal 10 MB.');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let text = ''; for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    return workerRequest('/ppt-template', { action: 'upload', filename: file.name, content: btoa(text) });
+  }
+  async function pptTemplateDownload() {
+    if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
+    return workerRequest('/ppt-template', { action: 'download' });
+  }
+  return { read, archives, save, deleteArchives, login, logout, recoverPassword, updatePassword, initAuth, manageUsers, readPicEmails, savePicEmails, testEmail, emailOptions, emailPreview, emailSend, uploadPptTemplate, pptTemplateDownload, expandEmail, isRecovery: () => recoveryPending, onRecovery: (fn) => { recoveryHandler = fn; }, isOwner: () => (session?.user?.email || '').toLowerCase() === OWNER_EMAIL, isAdmin: () => Boolean(session), latestId: () => latestId, currentId: () => currentId, lastFallback: () => fallbackInfo };
 })();
 ;
 /* ---------- Data proyek & wiki (untuk laporan PDF) ---------- */
@@ -1840,7 +1851,7 @@ const getPicEmail = name => state.picEmails[normalizePicName(name)] || '';
 const state = {
   archiveId: '', tasks: [], filename: '', pivot: null, screenshots: [null, null], owner: '', files: {}, picEmails: {},
   search: '', filters: { Project: [], Status: [], Type: [], PIC: [] },
-  sort: null, ascending: true, page: 1,
+  sort: null, ascending: true, page: 1, pptTemplate: undefined,
 };
 const charts = {};
 const $ = id => document.getElementById(id);
@@ -2237,6 +2248,7 @@ function renderAll() {
   renderCharts(filtered);
   renderScreenshots();
   renderPivot();
+  renderPptTemplate();
   renderTable(ordered);
   renderStorage();
   const archived=Boolean(state.archiveId);
@@ -2449,6 +2461,18 @@ function bindEvents() {
   kpiProjects.addEventListener('mouseleave', () => { popover.hidden = true; });
 
   $('btn-pivot').addEventListener('click', () => $('pivot-input').click());
+  $('btn-ppt-template').addEventListener('click', () => {
+    const btn = $('btn-ppt-template');
+    if (state.pptTemplate && state.pptTemplate.filename && btn.dataset.armed !== '1') {
+      btn.dataset.armed = '1';
+      btn.textContent = 'Yakin ganti template? Klik lagi';
+      setTimeout(() => { if (btn.isConnected) { btn.dataset.armed = ''; renderPptTemplate(); } }, 8000);
+      return;
+    }
+    btn.dataset.armed = '';
+    $('ppt-template-input').click();
+  });
+  $('ppt-template-input').addEventListener('change', () => { handlePptTemplate($('ppt-template-input').files[0]); $('ppt-template-input').value = ''; });
   $('pivot-input').addEventListener('change', () => { handlePivot($('pivot-input').files[0]); $('pivot-input').value = ''; });
 
   $('btn-pdf').addEventListener('click', exportPdf);
@@ -2470,12 +2494,90 @@ async function exportPpt() {
  }
  btn.disabled=true; btn.textContent='Membuat PPT...';
  showProgress('PPT');
- try { pptReady=await (await window.pmoLoadReport()).generateWeeklyPpt(orderedTasks(),state.screenshots,new Date(),(p,s)=>setProgress(p,s)); btn.textContent='Unduh PPT'; showError(''); }
+ try {
+  const reportLib = await window.pmoLoadReport();
+  pptReady=await reportLib.generateWeeklyPpt(orderedTasks(),state.screenshots,new Date(),(p,s)=>setProgress(p,s));
+  const tplBytes = await fetchPptTemplateBytes();
+  if (tplBytes) {
+    setProgress(96,'Memasang page 2 dan 9 dari template PPT…');
+    pptReady = { blob: await reportLib.applyPptTemplate(pptReady.blob, tplBytes), filename: pptReady.filename };
+    setProgress(100,'PowerPoint selesai disiapkan dan siap diunduh.');
+  }
+  btn.textContent='Unduh PPT'; showError('');
+ }
  catch(e){$('export-dialog').close();btn.textContent='Export PPT';showError(e instanceof Error?e.message:'PPT gagal dibuat.');}
  finally {btn.disabled=false;}
 }
 
 
+/* ---------- Upload PPT: template page 2 & 9 ---------- */
+async function loadPptTemplateInfo() {
+  try {
+    const response = await fetch('config/report-template.json', { cache: 'no-store' });
+    state.pptTemplate = response.ok ? await response.json() : null;
+  } catch { state.pptTemplate = null; }
+  renderPptTemplate();
+}
+function renderPptTemplate() {
+  const info = $('ppt-template-info'), btn = $('btn-ppt-template');
+  if (!info || !btn) return;
+  const tpl = state.pptTemplate;
+  if (tpl === undefined) info.textContent = 'Memuat info template PPT…';
+  else if (tpl && tpl.filename) {
+    const when = tpl.uploadedAt ? new Date(tpl.uploadedAt).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB' : '';
+    info.textContent = 'Template aktif: ' + tpl.filename + (when ? ' · diunggah ' + when : '') +
+      '. Page 2 dan 9 hasil Export PPT diambil dari file ini.';
+  } else info.textContent = 'Belum ada template PPT. Export PPT memakai halaman bawaan.';
+  const admin = window.pmoGithubStore.isAdmin();
+  btn.hidden = !admin;
+  if (btn.dataset.armed !== '1') btn.textContent = tpl && tpl.filename ? 'Ganti Template PPT' : 'Upload PPT';
+}
+function pptTemplateStatus(message, isError = false) {
+  const el = $('ppt-template-status');
+  el.textContent = message || '';
+  el.hidden = !message;
+  el.classList.toggle('is-error', isError);
+}
+async function fetchPptTemplateBytes() {
+  try {
+    const response = await fetch('config/report-template.pptx', { cache: 'no-store' });
+    if (response.ok) return await response.arrayBuffer();
+  } catch { /* lanjut ke jalur Worker di bawah */ }
+  if (state.pptTemplate && state.pptTemplate.filename && window.pmoGithubStore.isAdmin()) {
+    const result = await window.pmoGithubStore.pptTemplateDownload();
+    if (result && result.content) {
+      const bin = atob(result.content);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+  }
+  return null;
+}
+async function handlePptTemplate(file) {
+  if (!file || !window.pmoGithubStore.isAdmin()) return;
+  const btn = $('btn-ppt-template');
+  try {
+    if (!/\.pptx$/i.test(file.name)) throw new Error('File harus berformat .pptx.');
+    if (file.size > 10 * 1024 * 1024) throw new Error('Ukuran file PPT maksimal 10 MB.');
+    const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+    if (!(head[0] === 0x50 && head[1] === 0x4b)) throw new Error('File ini bukan PPTX yang valid.');
+    btn.disabled = true;
+    pptTemplateStatus('Mengunggah ' + file.name + '…');
+    const result = await window.pmoGithubStore.uploadPptTemplate(file);
+    state.pptTemplate = result.template || { filename: file.name, uploadedAt: new Date().toISOString() };
+    pptReady = null; $('btn-ppt').textContent = 'Export PPT';
+    pptTemplateStatus('Template PPT berhasil diunggah. Page 2 dan 9 Export PPT sekarang memakai file ini.');
+    notify('Template PPT berhasil diunggah.');
+  } catch (e) {
+    pptTemplateStatus(e.message || 'Upload PPT gagal. Coba lagi.', true);
+    showError(e.message || 'Upload PPT gagal. Coba lagi.');
+  } finally {
+    btn.disabled = false;
+    btn.dataset.armed = '';
+    renderPptTemplate();
+  }
+}
 function notify(text){const box=$('notice');box.textContent=text;box.hidden=false;clearTimeout(window.noticeTimer);window.noticeTimer=setTimeout(()=>box.hidden=true,5000);}
 let exportFormat='PDF';
 function showProgress(format){exportFormat=format;$('export-dialog').showModal();setProgress(0,'Menyiapkan laporan…');}
@@ -2771,9 +2873,9 @@ $('pic-emails-close').onclick = () => $('pic-emails-dialog').close();
 
 /* ---------- Kirim Email: preview + kirim sekarang (khusus admin) ----------
    Preview disusun Worker dari data terbaru, sama persis dengan email
-   jadwal Senin, lalu ditampilkan di iframe sandbox. Alamat tujuan
+   jadwal Rabu, lalu ditampilkan di iframe sandbox. Alamat tujuan
    hanya datang dari respons Worker ke admin yang sudah login. */
-const kirimEmail = { preview: null, pics: null, armed: false, armTimer: null, sending: false, loadSeq: 0 };
+const kirimEmail = { preview: null, pics: null, supervisors: null, armed: false, armTimer: null, sending: false, loadSeq: 0 };
 function kirimEmailDisarm() {
   kirimEmail.armed = false;
   clearTimeout(kirimEmail.armTimer);
@@ -2797,6 +2899,7 @@ function kirimEmailCountsText(preview) {
   const c = preview.counts || {};
   if (preview.type === 'anto') return c.nonDone + ' task belum DONE dari ' + c.total + ' task, ' + c.overdue + ' overdue';
   if (preview.type === 'pmo') return c.overdue + ' task overdue dari ' + c.total + ' task';
+  if (preview.type === 'atasan') return c.nonDone + ' task belum DONE tim ' + (preview.toName || 'atasan ini') + ', ' + c.overdue + ' overdue';
   return c.overdue + ' task overdue untuk ' + (c.pic || preview.toName || 'PIC ini');
 }
 async function kirimEmailLoadPics() {
@@ -2806,6 +2909,14 @@ async function kirimEmailLoadPics() {
   try {
     const result = await window.pmoGithubStore.emailOptions();
     kirimEmail.pics = Array.isArray(result.pics) ? result.pics : [];
+    kirimEmail.supervisors = Array.isArray(result.supervisors) ? result.supervisors : [];
+    const atasanSelect = $('kirim-email-atasan');
+    atasanSelect.innerHTML = kirimEmail.supervisors.length
+      ? kirimEmail.supervisors.map(sup =>
+          '<option value="' + escHtml(sup.key) + '">' + escHtml(sup.name) +
+          ' (' + sup.nonDone + ' belum DONE)</option>').join('')
+      : '<option value="">Tidak ada atasan terdaftar</option>';
+    atasanSelect.disabled = !kirimEmail.supervisors.length;
     if (!kirimEmail.pics.length) {
       select.innerHTML = '<option value="">Tidak ada PIC beremail dengan task overdue</option>';
       return false;
@@ -2816,6 +2927,7 @@ async function kirimEmailLoadPics() {
     return true;
   } catch (e) {
     kirimEmail.pics = null;
+    kirimEmail.supervisors = null;
     select.innerHTML = '<option value="">Daftar PIC gagal dimuat</option>';
     throw e;
   }
@@ -2823,11 +2935,16 @@ async function kirimEmailLoadPics() {
 async function kirimEmailLoadPreview() {
   const type = $('kirim-email-type').value;
   const pic = type === 'pic' ? $('kirim-email-pic').value : '';
+  const supervisor = type === 'atasan' ? $('kirim-email-atasan').value : '';
   const seq = ++kirimEmail.loadSeq;
   kirimEmail.preview = null;
   kirimEmailDisarm();
   $('kirim-email-status').textContent = '';
   kirimEmailSetButtons();
+  if (type === 'atasan' && !supervisor) {
+    kirimEmailShowState('Pilih atasan dulu untuk melihat preview rekap timnya.', false);
+    return;
+  }
   if (type === 'pic' && !pic) {
     kirimEmailShowState(kirimEmail.pics && !kirimEmail.pics.length
       ? 'Tidak ada PIC yang punya email tersimpan dan task overdue pada data terbaru. Isi email PIC dulu di Pengaturan Email PIC.'
@@ -2837,7 +2954,7 @@ async function kirimEmailLoadPreview() {
   kirimEmailShowState('Memuat preview email…', false);
   $('kirim-email-state').setAttribute('aria-busy', 'true');
   try {
-    const preview = await window.pmoGithubStore.emailPreview(type, pic);
+    const preview = await window.pmoGithubStore.emailPreview(type, pic, supervisor);
     if (seq !== kirimEmail.loadSeq) return;
     kirimEmail.preview = preview;
     $('kirim-email-subject').textContent = preview.subject || '';
@@ -2872,7 +2989,8 @@ async function kirimEmailDoSend(test) {
   kirimEmailSetButtons();
   try {
     const result = await window.pmoGithubStore.emailSend(
-      preview.type, preview.type === 'pic' ? $('kirim-email-pic').value : '', test);
+      preview.type, preview.type === 'pic' ? $('kirim-email-pic').value : '', test,
+      preview.type === 'atasan' ? $('kirim-email-atasan').value : '');
     status.textContent = test
       ? 'Email tes terkirim ke ' + result.to + '. Isinya sama persis dengan preview di atas.'
       : 'Email terkirim ke ' + result.to + '.';
@@ -2891,6 +3009,7 @@ $('btn-kirim-email').onclick = async () => {
   if (!window.pmoGithubStore.isAdmin()) return;
   $('kirim-email-type').value = 'anto';
   $('kirim-email-pic-row').hidden = true;
+  $('kirim-email-atasan-row').hidden = true;
   $('kirim-email-dialog').showModal();
   kirimEmailLoadPreview();
   /* Daftar PIC dimuat di latar supaya pilihan Reminder PIC siap;
@@ -2900,7 +3019,8 @@ $('btn-kirim-email').onclick = async () => {
 $('kirim-email-type').onchange = async () => {
   const type = $('kirim-email-type').value;
   $('kirim-email-pic-row').hidden = type !== 'pic';
-  if (type === 'pic' && !kirimEmail.pics) {
+  $('kirim-email-atasan-row').hidden = type !== 'atasan';
+  if ((type === 'pic' && !kirimEmail.pics) || (type === 'atasan' && !kirimEmail.supervisors)) {
     kirimEmailShowState('Memuat daftar PIC…', false);
     try { await kirimEmailLoadPics(); } catch (e) {
       kirimEmailShowState(e.message || 'Daftar PIC gagal dimuat.', true);
@@ -2910,8 +3030,10 @@ $('kirim-email-type').onchange = async () => {
   kirimEmailLoadPreview();
 };
 $('kirim-email-pic').onchange = () => kirimEmailLoadPreview();
+$('kirim-email-atasan').onchange = () => kirimEmailLoadPreview();
 $('kirim-email-retry').onclick = async () => {
-  if ($('kirim-email-type').value === 'pic' && !kirimEmail.pics) {
+  if (($('kirim-email-type').value === 'pic' && !kirimEmail.pics) ||
+      ($('kirim-email-type').value === 'atasan' && !kirimEmail.supervisors)) {
     try { await kirimEmailLoadPics(); } catch (e) {
       kirimEmailShowState(e.message || 'Daftar PIC gagal dimuat.', true);
       return;
@@ -3079,6 +3201,7 @@ window.pmoGithubStore.onRecovery(()=>{renderAll();openRecoveryDialog();});
 bindEvents();
 renderAll();
 load();
+loadPptTemplateInfo();
 window.pmoGithubStore.readPicEmails().then(m => { state.picEmails = m; }).catch(() => {});
 window.pmoGithubStore.initAuth().then(()=>{renderAll();if(window.pmoGithubStore.isRecovery())openRecoveryDialog();}).catch(()=>{});
 
