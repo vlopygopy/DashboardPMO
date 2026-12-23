@@ -15,11 +15,11 @@
   }
   window.pmoLoadXlsx = function () {
     if (window.XLSX) return Promise.resolve(window.XLSX);
-    return loadScript('xlsx-lib.js?v=4.1.1').then(function () { return window.XLSX; });
+    return loadScript('xlsx-lib.js?v=4.1.2').then(function () { return window.XLSX; });
   };
   window.pmoLoadReport = function () {
     if (window.pmoExport && window.pmoExport.generateWeeklyPpt) return Promise.resolve(window.pmoExport);
-    return window.pmoLoadXlsx().then(function () { return loadScript('report-lib.js?v=4.1.1'); }).then(function () {
+    return window.pmoLoadXlsx().then(function () { return loadScript('report-lib.js?v=4.1.2'); }).then(function () {
       if (window.__pmoSrcExport) Object.assign(window.pmoExport, window.__pmoSrcExport);
       return window.pmoExport;
     });
@@ -1785,7 +1785,7 @@ async function selectArchive(id) {
     state.filters={Project:[],Status:[],Type:[],PIC:[]};state.search='';$('task-search').value='';state.page=1;state.sort=null;
     renderAll();
     setWifiState('online','Terhubung');
-  } catch(e) { $('archive-select').value=state.archiveId;syncModeSegmented();setWifiState('offline','Terputus');showError(e.message || 'Arsip GitHub tidak dapat dimuat.'); }
+  } catch(e) { $('archive-select').value=state.archiveId;setWifiState('offline','Terputus');showError(e.message || 'Arsip GitHub tidak dapat dimuat.'); }
 }
 let localRevision = 0;
 let localBusy = false;
@@ -2264,7 +2264,7 @@ function renderAll() {
   const archived=Boolean(state.archiveId);
   const readonly=archived || !window.pmoGithubStore.isAdmin();
   $('archive-status').textContent=archived?'Arsip · hanya baca':'Data terbaru';
-  syncModeSegmented();
+  
   $('btn-clear').hidden=true;$('btn-pivot').disabled=readonly;
   $('upload-area').hidden=!window.pmoGithubStore.isAdmin();
   $('upload-area').setAttribute('aria-disabled',String(readonly));
@@ -3253,26 +3253,6 @@ $('pic-emails-save').onclick = async () => {
 };
 
 /* ---------- Toggle animasi (23 Des 2026) ---------- */
-/* Segmented Data Terbaru/Arsip: hanya wajah baru untuk mode yang sama.
-   Data Terbaru = archiveId kosong (unggah terbuka untuk Admin),
-   Arsip = arsip lama terpilih di dropdown (hanya baca). Dropdown
-   tetap ada untuk memilih arsip spesifik. */
-function syncModeSegmented(){
-  const seg=$('mode-segmented');if(!seg)return;
-  const archived=Boolean(state.archiveId);
-  seg.dataset.active=archived?'arsip':'terbaru';
-  $('mode-terbaru').setAttribute('aria-pressed',String(!archived));
-  $('mode-arsip').setAttribute('aria-pressed',String(archived));
-}
-$('mode-terbaru').onclick=()=>{if(state.archiveId)selectArchive('');else syncModeSegmented();};
-$('mode-arsip').onclick=()=>{
-  if(state.archiveId){syncModeSegmented();return;}
-  const latest=window.pmoGithubStore.latestId();
-  const option=[...$('archive-select').options].find(o=>o.value&&o.value!==latest);
-  if(!option){showError('Belum ada arsip lama.');syncModeSegmented();return;}
-  selectArchive(option.value);
-};
-
 /* Indikator Wi-Fi: mencerminkan state muat data yang sebenarnya,
    bukan tombol. Terhubung saat data termuat, terputus saat muat
    gagal atau browser offline. */

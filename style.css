@@ -1099,7 +1099,7 @@ dialog::backdrop{background:rgba(13,27,62,.55)}
 
 /* =====================================================================
    Toggle animasi (referensi TikTok @chodho_dev, pilihan Yussack
-   23 Des 2026): segmented Data Terbaru/Arsip, mata kata sandi,
+   23 Des 2026): mata kata sandi,
    pill matahari/bulan + tema gelap, switch squish ban/unban,
    indikator Wi-Fi status data, scan wajah login Admin.
    Alasan gerak (R-19/R-31): animasi hanya pada perubahan state,
@@ -1154,18 +1154,6 @@ dialog::backdrop{background:rgba(13,27,62,.55)}
 .theme-menu-item:active .theme-switch-knob{transform:scale(.92)}
 .theme-menu-item[aria-pressed="true"]:active .theme-switch-knob{transform:translateX(24px) scale(.92)}
 html[data-theme="dark"] .menu-icon.theme{background:#17336e;color:#ffd75e}
-
-/* ---------- Segmented Data Terbaru / Arsip ---------- */
-.mode-segmented{position:relative;display:flex;width:min(100%,360px);margin:14px 0 16px;
-  background:var(--muted);border:2.5px solid var(--ink);border-radius:999px;padding:4px}
-.mode-thumb{position:absolute;top:4px;left:4px;height:calc(100% - 8px);width:calc(50% - 4px);
-  background:#0a1e46;border-radius:999px;transition:transform .42s var(--spring)}
-.mode-segmented[data-active="arsip"] .mode-thumb{transform:translateX(100%)}
-.mode-segmented button{position:relative;z-index:1;flex:1;min-height:44px;border:0;
-  border-radius:999px;background:none;font:inherit;font-weight:800;font-size:13.5px;
-  color:var(--muted-foreground);cursor:pointer;transition:color .3s ease}
-.mode-segmented button[aria-pressed="true"]{color:#fff}
-.mode-segmented button:active{transform:scale(.97)}
 
 /* ---------- Mata kata sandi ---------- */
 .password-field{display:block;position:relative}
@@ -1328,8 +1316,6 @@ html[data-theme="dark"] .kirim-email-state{background:#0e1c3f}
 html[data-theme="dark"] .shot-empty{color:#7d90bd}
 html[data-theme="dark"] .shot-empty p{color:#aebadd}
 html[data-theme="dark"] .odoo-stage-development{color:#0d1b3e}
-html[data-theme="dark"] .mode-thumb{background:#ffb400}
-html[data-theme="dark"] .mode-segmented button[aria-pressed="true"]{color:#0d1b3e}
 html[data-theme="dark"] .face-scan.is-scanning .face-corner{stroke:#6ea8ff}
 html[data-theme="dark"] .face-badge{border-color:#eef2fd}
 html[data-theme="dark"] .squish{background:#2a3f74}
@@ -1361,7 +1347,6 @@ html[data-theme="dark"] .footer{color:var(--muted-foreground)}
   .face-scan.is-scanning .face-scanline,
   .password-field.pop{animation:none}
   .theme-switch,.theme-switch-knob,
-  .mode-thumb,.mode-segmented button,
   .password-toggle,.password-toggle .eye-slash,.password-toggle .eye-iris,
   .password-field .search-field,
   .face-corner,.face-feature,.face-badge,
