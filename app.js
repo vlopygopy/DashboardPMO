@@ -1499,6 +1499,10 @@ window.pmoGithubStore = (() => {
     if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
     return workerRequest('/pic-emails', { emails });
   }
+  async function emailAutomation(action, enabled) {
+    if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
+    return workerRequest('/email-automation', { action, ...(typeof enabled === 'boolean' ? { enabled } : {}) });
+  }
   async function testEmail(to, name) {
     if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
     return workerRequest('/test-email', { to, name });
@@ -1529,7 +1533,7 @@ window.pmoGithubStore = (() => {
     if (!session) throw new Error('Masuk sebagai admin terlebih dahulu.');
     return workerRequest('/ppt-template', { action: 'download' });
   }
-  return { read, archives, save, deleteArchives, login, logout, recoverPassword, updatePassword, initAuth, manageUsers, readPicEmails, savePicEmails, testEmail, emailOptions, emailPreview, emailSend, uploadPptTemplate, pptTemplateDownload, expandEmail, isRecovery: () => recoveryPending, onRecovery: (fn) => { recoveryHandler = fn; }, isOwner: () => (session?.user?.email || '').toLowerCase() === OWNER_EMAIL, isAdmin: () => Boolean(session), latestId: () => latestId, currentId: () => currentId, lastFallback: () => fallbackInfo };
+  return { read, archives, save, deleteArchives, login, logout, recoverPassword, updatePassword, initAuth, manageUsers, readPicEmails, savePicEmails, emailAutomation, testEmail, emailOptions, emailPreview, emailSend, uploadPptTemplate, pptTemplateDownload, expandEmail, isRecovery: () => recoveryPending, onRecovery: (fn) => { recoveryHandler = fn; }, isOwner: () => (session?.user?.email || '').toLowerCase() === OWNER_EMAIL, isAdmin: () => Boolean(session), latestId: () => latestId, currentId: () => currentId, lastFallback: () => fallbackInfo };
 })();
 ;
 /* ---------- Data proyek & wiki (untuk laporan PDF) ---------- */
@@ -1780,7 +1784,8 @@ async function selectArchive(id) {
     else showError('');
     state.filters={Project:[],Status:[],Type:[],PIC:[]};state.search='';$('task-search').value='';state.page=1;state.sort=null;
     renderAll();
-  } catch(e) { $('archive-select').value=state.archiveId;showError(e.message || 'Arsip GitHub tidak dapat dimuat.'); }
+    setWifiState('online','Terhubung');
+  } catch(e) { $('archive-select').value=state.archiveId;syncModeSegmented();setWifiState('offline','Terputus');showError(e.message || 'Arsip GitHub tidak dapat dimuat.'); }
 }
 let localRevision = 0;
 let localBusy = false;
@@ -1809,7 +1814,12 @@ function renderStorage() {
   $('btn-users').hidden = !owner;
   $('btn-kirim-email').hidden = !admin;
   $('btn-pic-emails').hidden = !admin;
-  $('settings-wrap').hidden = !admin;
+  $('btn-reminder-email').hidden = !admin;
+  if (!admin) resetReminderSwitch();
+  /* Pengaturan selalu tampil: mode terang/gelap adalah preferensi
+     pribadi semua pengguna. Item admin tetap disembunyikan per peran
+     di atas, jadi tamu hanya melihat kontrol tema. */
+  $('settings-wrap').hidden = false;
   $('manage-archives').hidden = !admin;
   /* Non-admin hanya melihat hasil unggahan: tombol unggah Odoo
      disembunyikan dan judul screenshot tanpa kata "Unggah". */
@@ -1829,8 +1839,8 @@ function openWeeklyReport(...args) { return window.pmoExport.openWeeklyReport(..
    ============================================================ */
 const COLUMNS = ['Project','Business Owner','Task Name','Status','Type','PIC','From','Due Date','Overdue Date'];
 const cssToken=name=>getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim();
-const PALETTE=['chart-0','chart-1','chart-2','chart-3','chart-4'].map(cssToken);
-const STATUS_COLORS={DONE:cssToken('emerald'),'IN PROGRESS':cssToken('amber'),TODO:cssToken('cyan'),BACKLOG:cssToken('violet')};
+let PALETTE=['chart-0','chart-1','chart-2','chart-3','chart-4'].map(cssToken);
+let STATUS_COLORS={DONE:cssToken('emerald'),'IN PROGRESS':cssToken('amber'),TODO:cssToken('cyan'),BACKLOG:cssToken('violet')};
 const formatNumber = n => new Intl.NumberFormat('id-ID').format(n);
 const uniqueSorted = values => [...new Set(values.filter(x => x && x !== '-'))].sort((a, b) => a.localeCompare(b, 'id'));
 const normalizePicName = name => String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -1991,7 +2001,7 @@ Chart.defaults.borderColor = cssToken('border');
 Chart.defaults.font.family = 'IBM Plex Sans, system-ui, sans-serif';
 Chart.defaults.font.size = 11;
 Chart.defaults.animation.duration = 300;
-const tooltipStyle = {backgroundColor:cssToken('card'),borderColor:cssToken('border'),borderWidth:1,titleColor:cssToken('foreground'),bodyColor:cssToken('ink-soft'),padding:10,cornerRadius:6};
+let tooltipStyle = {backgroundColor:cssToken('card'),borderColor:cssToken('border'),borderWidth:1,titleColor:cssToken('foreground'),bodyColor:cssToken('ink-soft'),padding:10,cornerRadius:6};
 
 function makeChart(id, config) {
   if (charts[id]) charts[id].destroy();
@@ -2254,6 +2264,7 @@ function renderAll() {
   const archived=Boolean(state.archiveId);
   const readonly=archived || !window.pmoGithubStore.isAdmin();
   $('archive-status').textContent=archived?'Arsip · hanya baca':'Data terbaru';
+  syncModeSegmented();
   $('btn-clear').hidden=true;$('btn-pivot').disabled=readonly;
   $('upload-area').hidden=!window.pmoGithubStore.isAdmin();
   $('upload-area').setAttribute('aria-disabled',String(readonly));
@@ -2274,6 +2285,7 @@ function applySaved(saved) {
 async function load() {
   if (importBusy || localBusy || state.archiveId) return;
   const revision = localRevision;
+  setWifiState(navigator.onLine===false?'offline':'loading',navigator.onLine===false?'Terputus':'Memuat data');
   try {
     const local = await window.pmoGithubStore.read();
     if (revision !== localRevision || importBusy || localBusy) return;
@@ -2284,7 +2296,8 @@ async function load() {
     }
     renderAll();
     await listArchives();
-  } catch (e) { showError(e?.message || 'Data GitHub tidak dapat dimuat.'); }
+    setWifiState('online','Terhubung');
+  } catch (e) { setWifiState('offline','Terputus');showError(e?.message || 'Data GitHub tidak dapat dimuat.'); }
 }
 
 /* ---------- Aksi unggah & hapus ---------- */
@@ -2630,9 +2643,7 @@ function userRowHtml(u){
   const actions=u.role==='Owner'||u.is_self?'':'<span class="user-actions">'
     +'<button type="button" class="btn btn-secondary btn-sm" data-user-setpass="'+escHtml(u.id)+'" data-user-email="'+escHtml(u.email)+'">Atur Kata Sandi</button>'
     +'<button type="button" class="btn btn-secondary btn-sm" data-user-reset="'+escHtml(u.email)+'">Reset Password</button>'
-    +(u.banned
-      ?'<button type="button" class="btn btn-secondary btn-sm" data-user-unban="'+escHtml(u.id)+'" data-user-email="'+escHtml(u.email)+'">Aktifkan</button>'
-      :'<button type="button" class="btn btn-secondary btn-sm" data-user-ban="'+escHtml(u.id)+'" data-user-email="'+escHtml(u.email)+'">Nonaktifkan</button>')
+    +'<button type="button" class="user-switch" aria-pressed="'+String(!u.banned)+'" aria-label="'+(u.banned?'Aktifkan':'Nonaktifkan')+' pengguna '+escHtml(u.email)+'" '+(u.banned?'data-user-unban':'data-user-ban')+'="'+escHtml(u.id)+'" data-user-email="'+escHtml(u.email)+'"><span class="squish" aria-hidden="true"><span class="squish-knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></span></span><span class="user-switch-label">'+(u.banned?'Nonaktif':'Aktif')+'<small>'+(u.banned?'Ketuk untuk mengaktifkan':'Ketuk untuk menonaktifkan')+'</small></span></button>'
     +'<button type="button" class="btn btn-secondary btn-sm" data-user-delete="'+escHtml(u.id)+'" data-user-email="'+escHtml(u.email)+'">Hapus</button></span>';
   const emailHtml=escHtml(u.email).replace(/([@.])/g,'$1<wbr>');
   return '<div class="archive-item user-item"><span class="user-main"><span class="user-head"><strong class="user-email">'+emailHtml+'</strong><span class="user-badges">'+badges+'</span></span><small class="user-meta">'+escHtml(meta)+'</small></span>'+actions+'</div>';
@@ -2652,7 +2663,22 @@ function renderUsers(){
     try{await fn();}catch(e){showError(e.message||'Tindakan gagal.');btn.disabled=false;}
   };};
   box.querySelectorAll('[data-user-delete]').forEach(btn=>{btn.dataset.label='Hapus';arm(btn,'Yakin hapus '+btn.dataset.userEmail+'? Klik lagi',async()=>{await window.pmoGithubStore.manageUsers('delete',{id:btn.dataset.userDelete});notify('Pengguna '+btn.dataset.userEmail+' dihapus.');await refreshUsers();});});
-  box.querySelectorAll('[data-user-ban]').forEach(btn=>{btn.dataset.label='Nonaktifkan';arm(btn,'Yakin nonaktifkan '+btn.dataset.userEmail+'? Klik lagi',async()=>{await window.pmoGithubStore.manageUsers('ban',{id:btn.dataset.userBan});notify('Pengguna '+btn.dataset.userEmail+' dinonaktifkan.');await refreshUsers();});});
+  box.querySelectorAll('.user-switch').forEach(btn=>{
+    ['pointerdown','keydown'].forEach(evt=>btn.addEventListener(evt,()=>btn.classList.add('pressing')));
+    ['pointerup','pointerleave','keyup','blur'].forEach(evt=>btn.addEventListener(evt,()=>btn.classList.remove('pressing')));
+  });
+  box.querySelectorAll('[data-user-ban]').forEach(btn=>{btn.onclick=async()=>{
+    const label=btn.querySelector('.user-switch-label');
+    if(btn.dataset.armed!=='1'){
+      btn.dataset.armed='1';
+      label.innerHTML='Yakin nonaktifkan?<small>'+escHtml(btn.dataset.userEmail)+' · klik lagi untuk konfirmasi</small>';
+      setTimeout(()=>{if(btn.isConnected&&btn.dataset.armed==='1'){btn.dataset.armed='';renderUsers();}},8000);
+      return;
+    }
+    btn.disabled=true;
+    try{await window.pmoGithubStore.manageUsers('ban',{id:btn.dataset.userBan});notify('Pengguna '+btn.dataset.userEmail+' dinonaktifkan.');await refreshUsers();}
+    catch(e){showError(e.message||'Pengguna gagal dinonaktifkan.');btn.disabled=false;}
+  };});
   box.querySelectorAll('[data-user-unban]').forEach(btn=>{btn.onclick=async()=>{btn.disabled=true;try{await window.pmoGithubStore.manageUsers('unban',{id:btn.dataset.userUnban});notify('Pengguna '+btn.dataset.userEmail+' diaktifkan kembali.');await refreshUsers();}catch(e){showError(e.message||'Pengguna gagal diaktifkan.');btn.disabled=false;}};});
   box.querySelectorAll('[data-user-setpass]').forEach(btn=>btn.onclick=()=>openSetpass(btn.dataset.userSetpass,btn.dataset.userEmail));
   box.querySelectorAll('[data-user-reset]').forEach(btn=>btn.onclick=async()=>{
@@ -2717,6 +2743,7 @@ function setpassShowPassword(show){
   toggle.setAttribute('aria-pressed',String(show));
   toggle.setAttribute('aria-label',show?'Sembunyikan kata sandi':'Tampilkan kata sandi');
   toggle.innerHTML=show?EYE_OFF_SVG:EYE_SVG;
+  popPasswordField($('setpass-password'),show);
 }
 function openSetpass(id,email){
   setpassTarget={id,email};
@@ -3075,9 +3102,12 @@ settingsBtn.onclick = () => {
   const open = settingsMenu.hidden;
   settingsMenu.hidden = !open;
   settingsBtn.setAttribute('aria-expanded', String(open));
+  if (open) loadReminderSwitch();
 };
 settingsMenu.addEventListener('click', e => {
-  if (e.target.closest('.menu-item')) closeSettingsMenu();
+  /* Item tema tidak menutup menu: pengguna langsung melihat mode
+     barunya aktif dan bisa membalikkannya tanpa membuka ulang. */
+  if (e.target.closest('.menu-item:not(#theme-toggle):not(#btn-reminder-email)')) closeSettingsMenu();
 });
 document.addEventListener('click', e => {
   if (!settingsMenu.hidden && !$('settings-wrap').contains(e.target)) closeSettingsMenu();
@@ -3085,6 +3115,107 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !settingsMenu.hidden) { closeSettingsMenu(); settingsBtn.focus(); }
 });
+
+/* ---------- Saklar Reminder Email (automation Rabu) ----------
+   Keadaan asli ada di server (Worker -> config/email-automation.json),
+   bukan di browser: saklar yang sama berlaku untuk semua Admin dan
+   dibaca handler terjadwal tiap Rabu 12.00 WIB. Menu dibuka = status
+   dimuat ulang dari server; selama memuat/gagal, saklar nonaktif dan
+   labelnya jujur, tidak menampilkan keadaan tebakan. Mematikan perlu
+   dua klik (konfirmasi bernama), menyalakan cukup satu klik. */
+const reminderSwitch = { enabled: null, loading: false, saving: false, armed: false, armTimer: null, seq: 0 };
+function renderReminderSwitch(message) {
+  const btn = $('btn-reminder-email');
+  const label = $('reminder-label');
+  const known = typeof reminderSwitch.enabled === 'boolean';
+  btn.disabled = reminderSwitch.loading || reminderSwitch.saving || !known;
+  btn.setAttribute('aria-checked', String(known && reminderSwitch.enabled));
+  btn.dataset.armed = reminderSwitch.armed ? '1' : '';
+  btn.setAttribute('aria-label', !known
+    ? 'Reminder email Rabu, status belum dimuat'
+    : reminderSwitch.enabled
+      ? 'Reminder email aktif, ketuk untuk menonaktifkan'
+      : 'Reminder email nonaktif, ketuk untuk mengaktifkan');
+  label.textContent = message || (reminderSwitch.loading
+    ? 'Memuat status… · Rabu 12.00 WIB'
+    : reminderSwitch.saving
+      ? 'Menyimpan… · Rabu 12.00 WIB'
+      : reminderSwitch.armed
+        ? 'Yakin nonaktifkan? Klik lagi · Rabu 12.00 WIB'
+        : known
+          ? (reminderSwitch.enabled ? 'Aktif' : 'Nonaktif') + ' · Rabu 12.00 WIB'
+          : 'Status gagal dimuat, ketuk untuk coba lagi');
+  btn.disabled = reminderSwitch.loading || reminderSwitch.saving;
+}
+function disarmReminderSwitch() {
+  reminderSwitch.armed = false;
+  clearTimeout(reminderSwitch.armTimer);
+  renderReminderSwitch();
+}
+function resetReminderSwitch() {
+  reminderSwitch.enabled = null;
+  reminderSwitch.loading = false;
+  reminderSwitch.saving = false;
+  reminderSwitch.armed = false;
+  reminderSwitch.seq++;
+  clearTimeout(reminderSwitch.armTimer);
+  renderReminderSwitch();
+}
+async function loadReminderSwitch() {
+  if (!window.pmoGithubStore.isAdmin() || reminderSwitch.loading || reminderSwitch.saving) return;
+  const seq = ++reminderSwitch.seq;
+  reminderSwitch.loading = true;
+  reminderSwitch.armed = false;
+  renderReminderSwitch();
+  try {
+    const result = await window.pmoGithubStore.emailAutomation('info');
+    if (seq !== reminderSwitch.seq) return;
+    reminderSwitch.enabled = Boolean(result.enabled);
+  } catch (e) {
+    if (seq !== reminderSwitch.seq) return;
+    reminderSwitch.enabled = null;
+    reminderSwitch.loading = false;
+    renderReminderSwitch('Status gagal dimuat, ketuk untuk coba lagi');
+    return;
+  } finally {
+    if (seq === reminderSwitch.seq) reminderSwitch.loading = false;
+  }
+  renderReminderSwitch();
+}
+async function setReminderSwitch(enabled) {
+  reminderSwitch.saving = true;
+  reminderSwitch.armed = false;
+  renderReminderSwitch();
+  try {
+    const result = await window.pmoGithubStore.emailAutomation('set', enabled);
+    reminderSwitch.enabled = Boolean(result.enabled);
+    notify(enabled
+      ? 'Reminder email diaktifkan. Kiriman otomatis jalan lagi tiap Rabu 12.00 WIB.'
+      : 'Reminder email dinonaktifkan. Kiriman otomatis Rabu berhenti sampai diaktifkan lagi.');
+  } catch (e) {
+    showError(e.message || 'Status reminder email gagal disimpan.');
+  } finally {
+    reminderSwitch.saving = false;
+    renderReminderSwitch();
+  }
+}
+$('btn-reminder-email').onclick = () => {
+  if (!window.pmoGithubStore.isAdmin() || reminderSwitch.loading || reminderSwitch.saving) return;
+  if (typeof reminderSwitch.enabled !== 'boolean') { loadReminderSwitch(); return; }
+  if (reminderSwitch.enabled && !reminderSwitch.armed) {
+    reminderSwitch.armed = true;
+    renderReminderSwitch();
+    clearTimeout(reminderSwitch.armTimer);
+    reminderSwitch.armTimer = setTimeout(disarmReminderSwitch, 8000);
+    return;
+  }
+  setReminderSwitch(!reminderSwitch.enabled);
+};
+/* Squish saat ditekan, sama seperti switch ban/unban pengguna. */
+$('btn-reminder-email').addEventListener('pointerdown', () => $('btn-reminder-email').classList.add('pressing'));
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev =>
+  $('btn-reminder-email').addEventListener(ev, () => $('btn-reminder-email').classList.remove('pressing')));
+
 $('pic-emails-add').onclick = () => {
   const nameInput = $('pic-emails-new-name'), emailInput = $('pic-emails-new-email'), error = $('pic-emails-error');
   const name = nameInput.value.trim();
@@ -3121,9 +3252,87 @@ $('pic-emails-save').onclick = async () => {
   } finally { btn.disabled = false; }
 };
 
+/* ---------- Toggle animasi (23 Des 2026) ---------- */
+/* Segmented Data Terbaru/Arsip: hanya wajah baru untuk mode yang sama.
+   Data Terbaru = archiveId kosong (unggah terbuka untuk Admin),
+   Arsip = arsip lama terpilih di dropdown (hanya baca). Dropdown
+   tetap ada untuk memilih arsip spesifik. */
+function syncModeSegmented(){
+  const seg=$('mode-segmented');if(!seg)return;
+  const archived=Boolean(state.archiveId);
+  seg.dataset.active=archived?'arsip':'terbaru';
+  $('mode-terbaru').setAttribute('aria-pressed',String(!archived));
+  $('mode-arsip').setAttribute('aria-pressed',String(archived));
+}
+$('mode-terbaru').onclick=()=>{if(state.archiveId)selectArchive('');else syncModeSegmented();};
+$('mode-arsip').onclick=()=>{
+  if(state.archiveId){syncModeSegmented();return;}
+  const latest=window.pmoGithubStore.latestId();
+  const option=[...$('archive-select').options].find(o=>o.value&&o.value!==latest);
+  if(!option){showError('Belum ada arsip lama.');syncModeSegmented();return;}
+  selectArchive(option.value);
+};
+
+/* Indikator Wi-Fi: mencerminkan state muat data yang sebenarnya,
+   bukan tombol. Terhubung saat data termuat, terputus saat muat
+   gagal atau browser offline. */
+function setWifiState(stateName,text){
+  const el=$('wifi-status');if(!el)return;
+  el.dataset.state=stateName;
+  $('wifi-status-text').textContent=text;
+  el.title='Status koneksi data: '+text;
+}
+window.addEventListener('offline',()=>setWifiState('offline','Terputus'));
+window.addEventListener('online',()=>setWifiState(state.tasks.length?'online':'loading',state.tasks.length?'Terhubung':'Memuat data'));
+
+/* Mode terang/gelap: pilihan disimpan di localStorage, tema awal
+   dibaca skrip kecil di <head> supaya tidak berkedip. Warna grafik
+   dibaca ulang dari token CSS setiap tema berganti. */
+function refreshChartTokens(){
+  PALETTE=['chart-0','chart-1','chart-2','chart-3','chart-4'].map(cssToken);
+  STATUS_COLORS={DONE:cssToken('emerald'),'IN PROGRESS':cssToken('amber'),TODO:cssToken('cyan'),BACKLOG:cssToken('violet')};
+  Chart.defaults.color=cssToken('muted-foreground');
+  Chart.defaults.borderColor=cssToken('border');
+  tooltipStyle={backgroundColor:cssToken('card'),borderColor:cssToken('border'),borderWidth:1,titleColor:cssToken('foreground'),bodyColor:cssToken('ink-soft'),padding:10,cornerRadius:6};
+}
+function applyTheme(dark,save){
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  const btn=$('theme-toggle');
+  btn.setAttribute('aria-pressed',String(dark));
+  btn.setAttribute('aria-label',dark?'Aktifkan mode terang':'Aktifkan mode gelap');
+  $('theme-label').textContent=dark?'Aktif: Gelap · ketuk untuk Terang':'Aktif: Terang · ketuk untuk Gelap';
+  if(save){try{localStorage.setItem('dashboardpmo-theme',dark?'dark':'light');}catch(e){}}
+}
+applyTheme(document.documentElement.dataset.theme==='dark',false);
+$('theme-toggle').onclick=()=>{
+  const dark=document.documentElement.dataset.theme!=='dark';
+  applyTheme(dark,true);
+  refreshChartTokens();
+  renderAll();
+};
+
+/* Mata kata sandi: field membal kecil dan huruf merenggang saat
+   ditampilkan, kembali rapat saat disembunyikan. */
+function popPasswordField(input,show){
+  const field=input.closest('.password-field');if(!field)return;
+  field.classList.toggle('is-shown',show);
+  field.classList.remove('pop');void field.offsetWidth;field.classList.add('pop');
+  setTimeout(()=>field.classList.remove('pop'),340);
+}
+
+/* Scan wajah login Admin: idle, memindai saat proses login berjalan,
+   terverifikasi sesaat setelah login benar-benar berhasil. */
+function setFaceState(stateName){
+  const el=$('face-scan');if(!el)return;
+  el.classList.toggle('is-scanning',stateName==='scanning');
+  el.classList.toggle('is-verified',stateName==='verified');
+  $('face-status').textContent=stateName==='scanning'?'Memindai…':stateName==='verified'?'Admin terverifikasi':'Belum terverifikasi';
+}
+
 /* ---------- Mulai ---------- */
 $('btn-admin').onclick=async()=>{
  if(window.pmoGithubStore.isAdmin()){await window.pmoGithubStore.logout();renderAll();return;}
+ setFaceState('idle');
  $('admin-dialog').showModal();
 };
 $('admin-close').onclick=()=>$('admin-dialog').close();
@@ -3136,8 +3345,12 @@ $('admin-forgot').onclick=async()=>{
   catch(error){$('admin-error').textContent=error.message || 'Tautan belum dapat dikirim. Coba lagi nanti.';}
   finally{button.disabled=false;$('admin-submit').disabled=false;}
 };
-const EYE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
-const EYE_OFF_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.59 9.59 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
+/* Satu ikon mata untuk dua state: garis miringnya yang beranimasi
+   mengikuti aria-pressed (tersembunyi = garis tampil), iris membesar
+   saat kata sandi ditampilkan. EYE_OFF_SVG dipertahankan sebagai alias
+   supaya handler lama tidak berubah bentuk. */
+const EYE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle class="eye-iris" cx="12" cy="12" r="3"/><line class="eye-slash" x1="4" y1="20" x2="20" y2="4"/></svg>';
+const EYE_OFF_SVG=EYE_SVG;
 $('password-toggle').onclick=()=>{
   const input=$('admin-password');
   const show=input.type==='password';
@@ -3146,6 +3359,7 @@ $('password-toggle').onclick=()=>{
   btn.setAttribute('aria-pressed',String(show));
   btn.setAttribute('aria-label',show?'Sembunyikan kata sandi':'Tampilkan kata sandi');
   btn.innerHTML=show?EYE_OFF_SVG:EYE_SVG;
+  popPasswordField(input,show);
   input.focus();
 };
 $('users-password-toggle').onclick=()=>{
@@ -3156,12 +3370,22 @@ $('users-password-toggle').onclick=()=>{
   btn.setAttribute('aria-pressed',String(show));
   btn.setAttribute('aria-label',show?'Sembunyikan kata sandi':'Tampilkan kata sandi');
   btn.innerHTML=show?EYE_OFF_SVG:EYE_SVG;
+  popPasswordField(input,show);
   input.focus();
 };
 $('admin-form').onsubmit=async e=>{
  e.preventDefault();$('admin-submit').disabled=true;$('admin-error').textContent='';
- try{await window.pmoGithubStore.login($('admin-email').value,$('admin-password').value);$('admin-password').value='';$('admin-dialog').close();renderAll();notify(window.pmoGithubStore.isOwner() ? 'Berhasil masuk sebagai Owner' : 'Berhasil masuk sebagai Admin');}
- catch(error){$('admin-password').value='';$('admin-error').textContent=error.message;}
+ setFaceState('scanning');
+ try{
+  await window.pmoGithubStore.login($('admin-email').value,$('admin-password').value);
+  $('admin-password').value='';
+  /* Login sudah berhasil di titik ini; animasi terverifikasi hanya
+     penanda visual singkat sebelum dialog tertutup, bukan gerbang. */
+  setFaceState('verified');
+  await new Promise(resolve=>setTimeout(resolve,window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:650));
+  $('admin-dialog').close();renderAll();notify(window.pmoGithubStore.isOwner() ? 'Berhasil masuk sebagai Owner' : 'Berhasil masuk sebagai Admin');
+ }
+ catch(error){setFaceState('idle');$('admin-password').value='';$('admin-error').textContent=error.message;}
  finally{$('admin-submit').disabled=false;}
 };
 function openRecoveryDialog(){
@@ -3179,6 +3403,7 @@ $('recovery-password-toggle').onclick=()=>{
   btn.setAttribute('aria-pressed',String(show));
   btn.setAttribute('aria-label',show?'Sembunyikan kata sandi':'Tampilkan kata sandi');
   btn.innerHTML=show?EYE_OFF_SVG:EYE_SVG;
+  popPasswordField(input,show);
   input.focus();
 };
 $('recovery-close').onclick=()=>$('recovery-dialog').close();
