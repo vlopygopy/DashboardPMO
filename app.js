@@ -15,11 +15,11 @@
   }
   window.pmoLoadXlsx = function () {
     if (window.XLSX) return Promise.resolve(window.XLSX);
-    return loadScript('xlsx-lib.js').then(function () { return window.XLSX; });
+    return loadScript('xlsx-lib.js?v=4.1.1').then(function () { return window.XLSX; });
   };
   window.pmoLoadReport = function () {
     if (window.pmoExport && window.pmoExport.generateWeeklyPpt) return Promise.resolve(window.pmoExport);
-    return window.pmoLoadXlsx().then(function () { return loadScript('report-lib.js'); }).then(function () {
+    return window.pmoLoadXlsx().then(function () { return loadScript('report-lib.js?v=4.1.1'); }).then(function () {
       if (window.__pmoSrcExport) Object.assign(window.pmoExport, window.__pmoSrcExport);
       return window.pmoExport;
     });
@@ -2295,8 +2295,8 @@ async function load() {
       if (fallback) showError('Arsip terbaru tidak dapat dimuat; menampilkan arsip ' + fallback.loadedName + '.');
     }
     renderAll();
-    await listArchives();
     setWifiState('online','Terhubung');
+    await listArchives();
   } catch (e) { setWifiState('offline','Terputus');showError(e?.message || 'Data GitHub tidak dapat dimuat.'); }
 }
 
@@ -3428,7 +3428,7 @@ renderAll();
 load();
 loadPptTemplateInfo();
 window.pmoGithubStore.readPicEmails().then(m => { state.picEmails = m; }).catch(() => {});
-window.pmoGithubStore.initAuth().then(()=>{renderAll();if(window.pmoGithubStore.isRecovery())openRecoveryDialog();}).catch(()=>{});
+window.pmoGithubStore.initAuth().then(()=>{renderAll();if(window.pmoGithubStore.isRecovery())openRecoveryDialog();}).catch(()=>{renderAll();});
 
 
 ;
