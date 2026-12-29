@@ -15,11 +15,11 @@
   }
   window.pmoLoadXlsx = function () {
     if (window.XLSX) return Promise.resolve(window.XLSX);
-    return loadScript('xlsx-lib.js?v=4.1.2').then(function () { return window.XLSX; });
+    return loadScript('xlsx-lib.js?v=4.2.0').then(function () { return window.XLSX; });
   };
   window.pmoLoadReport = function () {
     if (window.pmoExport && window.pmoExport.generateWeeklyPpt) return Promise.resolve(window.pmoExport);
-    return window.pmoLoadXlsx().then(function () { return loadScript('report-lib.js?v=4.1.2'); }).then(function () {
+    return window.pmoLoadXlsx().then(function () { return loadScript('report-lib.js?v=4.2.0'); }).then(function () {
       if (window.__pmoSrcExport) Object.assign(window.pmoExport, window.__pmoSrcExport);
       return window.pmoExport;
     });
@@ -2902,7 +2902,7 @@ $('pic-emails-close').onclick = () => $('pic-emails-dialog').close();
    Preview disusun Worker dari data terbaru, sama persis dengan email
    jadwal Rabu, lalu ditampilkan di iframe sandbox. Alamat tujuan
    hanya datang dari respons Worker ke admin yang sudah login. */
-const kirimEmail = { preview: null, pics: null, supervisors: null, armed: false, armTimer: null, sending: false, loadSeq: 0 };
+const kirimEmail = { preview: null, pics: null, documentPics: null, supervisors: null, armed: false, armTimer: null, sending: false, loadSeq: 0 };
 function kirimEmailDisarm() {
   kirimEmail.armed = false;
   clearTimeout(kirimEmail.armTimer);
@@ -2927,7 +2927,31 @@ function kirimEmailCountsText(preview) {
   if (preview.type === 'anto') return c.nonDone + ' task belum DONE dari ' + c.total + ' task, ' + c.overdue + ' overdue';
   if (preview.type === 'pmo') return c.overdue + ' task overdue dari ' + c.total + ' task';
   if (preview.type === 'atasan') return c.nonDone + ' task belum DONE tim ' + (preview.toName || 'atasan ini') + ', ' + c.overdue + ' overdue';
+  if (preview.type === 'dokumen') return 'Email kelengkapan tanda tangan dokumen untuk ' + (c.pic || preview.toName || 'PIC ini') +
+    (c.cc ? ', CC ' + c.cc : ', tanpa CC atasan');
   return c.overdue + ' task overdue untuk ' + (c.pic || preview.toName || 'PIC ini');
+}
+/* Pemilih PIC dipakai dua jenis email: Reminder PIC hanya PIC
+   beremail dengan task overdue, Kelengkapan Dokumen semua PIC
+   beremail tersimpan (labelnya menyebut atasan yang di-CC). */
+function kirimEmailRenderPicOptions() {
+  const select = $('kirim-email-pic');
+  const type = $('kirim-email-type').value;
+  const list = type === 'dokumen' ? kirimEmail.documentPics : kirimEmail.pics;
+  if (!list || !list.length) {
+    select.innerHTML = '<option value="">' + (type === 'dokumen'
+      ? 'Tidak ada PIC dengan email tersimpan'
+      : 'Tidak ada PIC beremail dengan task overdue') + '</option>';
+    select.disabled = true;
+    return false;
+  }
+  select.innerHTML = list.map(p =>
+    '<option value="' + escHtml(p.name) + '">' + escHtml(p.name) +
+    (type === 'dokumen'
+      ? (p.boss ? ' (CC ' + escHtml(p.boss) + ')' : ' (tanpa CC)')
+      : ' (' + p.overdue + ' overdue)') + '</option>').join('');
+  select.disabled = false;
+  return true;
 }
 async function kirimEmailLoadPics() {
   const select = $('kirim-email-pic');
@@ -2936,6 +2960,7 @@ async function kirimEmailLoadPics() {
   try {
     const result = await window.pmoGithubStore.emailOptions();
     kirimEmail.pics = Array.isArray(result.pics) ? result.pics : [];
+    kirimEmail.documentPics = Array.isArray(result.documentPics) ? result.documentPics : [];
     kirimEmail.supervisors = Array.isArray(result.supervisors) ? result.supervisors : [];
     const atasanSelect = $('kirim-email-atasan');
     atasanSelect.innerHTML = kirimEmail.supervisors.length
@@ -2944,16 +2969,10 @@ async function kirimEmailLoadPics() {
           ' (' + sup.nonDone + ' belum DONE)</option>').join('')
       : '<option value="">Tidak ada atasan terdaftar</option>';
     atasanSelect.disabled = !kirimEmail.supervisors.length;
-    if (!kirimEmail.pics.length) {
-      select.innerHTML = '<option value="">Tidak ada PIC beremail dengan task overdue</option>';
-      return false;
-    }
-    select.innerHTML = kirimEmail.pics.map(p =>
-      '<option value="' + escHtml(p.name) + '">' + escHtml(p.name) + ' (' + p.overdue + ' overdue)</option>').join('');
-    select.disabled = false;
-    return true;
+    return kirimEmailRenderPicOptions();
   } catch (e) {
     kirimEmail.pics = null;
+    kirimEmail.documentPics = null;
     kirimEmail.supervisors = null;
     select.innerHTML = '<option value="">Daftar PIC gagal dimuat</option>';
     throw e;
@@ -2961,7 +2980,7 @@ async function kirimEmailLoadPics() {
 }
 async function kirimEmailLoadPreview() {
   const type = $('kirim-email-type').value;
-  const pic = type === 'pic' ? $('kirim-email-pic').value : '';
+  const pic = (type === 'pic' || type === 'dokumen') ? $('kirim-email-pic').value : '';
   const supervisor = type === 'atasan' ? $('kirim-email-atasan').value : '';
   const seq = ++kirimEmail.loadSeq;
   kirimEmail.preview = null;
@@ -2972,10 +2991,14 @@ async function kirimEmailLoadPreview() {
     kirimEmailShowState('Pilih atasan dulu untuk melihat preview rekap timnya.', false);
     return;
   }
-  if (type === 'pic' && !pic) {
-    kirimEmailShowState(kirimEmail.pics && !kirimEmail.pics.length
-      ? 'Tidak ada PIC yang punya email tersimpan dan task overdue pada data terbaru. Isi email PIC dulu di Pengaturan Email PIC.'
-      : 'Pilih PIC dulu untuk melihat preview reminder-nya.', false);
+  if ((type === 'pic' || type === 'dokumen') && !pic) {
+    kirimEmailShowState(type === 'dokumen'
+      ? (kirimEmail.documentPics && !kirimEmail.documentPics.length
+        ? 'Tidak ada PIC yang punya email tersimpan. Isi email PIC dulu di Pengaturan Email PIC.'
+        : 'Pilih PIC dulu untuk melihat preview email dokumennya.')
+      : (kirimEmail.pics && !kirimEmail.pics.length
+        ? 'Tidak ada PIC yang punya email tersimpan dan task overdue pada data terbaru. Isi email PIC dulu di Pengaturan Email PIC.'
+        : 'Pilih PIC dulu untuk melihat preview reminder-nya.'), false);
     return;
   }
   kirimEmailShowState('Memuat preview email…', false);
@@ -2986,6 +3009,10 @@ async function kirimEmailLoadPreview() {
     kirimEmail.preview = preview;
     $('kirim-email-subject').textContent = preview.subject || '';
     $('kirim-email-to').textContent = preview.toName ? preview.toName + ' <' + preview.to + '>' : preview.to;
+    const ccList = Array.isArray(preview.cc) ? preview.cc : [];
+    $('kirim-email-cc-row').hidden = !ccList.length;
+    $('kirim-email-cc').textContent = ccList
+      .map(c => c.name ? c.name + ' <' + c.email + '>' : c.email).join(', ');
     $('kirim-email-counts').textContent = kirimEmailCountsText(preview) +
       (preview.dateLabel ? ', data ' + preview.dateLabel : '');
     $('kirim-email-meta').hidden = false;
@@ -3016,12 +3043,16 @@ async function kirimEmailDoSend(test) {
   kirimEmailSetButtons();
   try {
     const result = await window.pmoGithubStore.emailSend(
-      preview.type, preview.type === 'pic' ? $('kirim-email-pic').value : '', test,
+      preview.type,
+      (preview.type === 'pic' || preview.type === 'dokumen') ? $('kirim-email-pic').value : '',
+      test,
       preview.type === 'atasan' ? $('kirim-email-atasan').value : '');
+    const ccText = !test && Array.isArray(result.cc) && result.cc.length
+      ? ' (CC ' + result.cc.map(c => c.name || c.email).join(', ') + ')' : '';
     status.textContent = test
-      ? 'Email tes terkirim ke ' + result.to + '. Isinya sama persis dengan preview di atas.'
-      : 'Email terkirim ke ' + result.to + '.';
-    notify('Email terkirim ke ' + result.to + '.');
+      ? 'Email tes terkirim ke ' + result.to + '. Isinya sama persis dengan preview di atas, tanpa CC atasan.'
+      : 'Email terkirim ke ' + result.to + ccText + '.';
+    notify('Email terkirim ke ' + result.to + ccText + '.');
   } catch (e) {
     status.textContent = '';
     showError(e.message || 'Email gagal dikirim.');
@@ -3045,9 +3076,10 @@ $('btn-kirim-email').onclick = async () => {
 };
 $('kirim-email-type').onchange = async () => {
   const type = $('kirim-email-type').value;
-  $('kirim-email-pic-row').hidden = type !== 'pic';
+  $('kirim-email-pic-row').hidden = type !== 'pic' && type !== 'dokumen';
   $('kirim-email-atasan-row').hidden = type !== 'atasan';
-  if ((type === 'pic' && !kirimEmail.pics) || (type === 'atasan' && !kirimEmail.supervisors)) {
+  if (type === 'pic' || type === 'dokumen') kirimEmailRenderPicOptions();
+  if (((type === 'pic' || type === 'dokumen') && !kirimEmail.pics) || (type === 'atasan' && !kirimEmail.supervisors)) {
     kirimEmailShowState('Memuat daftar PIC…', false);
     try { await kirimEmailLoadPics(); } catch (e) {
       kirimEmailShowState(e.message || 'Daftar PIC gagal dimuat.', true);
@@ -3059,7 +3091,7 @@ $('kirim-email-type').onchange = async () => {
 $('kirim-email-pic').onchange = () => kirimEmailLoadPreview();
 $('kirim-email-atasan').onchange = () => kirimEmailLoadPreview();
 $('kirim-email-retry').onclick = async () => {
-  if (($('kirim-email-type').value === 'pic' && !kirimEmail.pics) ||
+  if ((($('kirim-email-type').value === 'pic' || $('kirim-email-type').value === 'dokumen') && !kirimEmail.pics) ||
       ($('kirim-email-type').value === 'atasan' && !kirimEmail.supervisors)) {
     try { await kirimEmailLoadPics(); } catch (e) {
       kirimEmailShowState(e.message || 'Daftar PIC gagal dimuat.', true);
@@ -3075,7 +3107,9 @@ $('kirim-email-send').onclick = () => {
     kirimEmail.armed = true;
     const btn = $('kirim-email-send');
     btn.dataset.armed = '1';
-    btn.textContent = 'Yakin kirim ke ' + preview.to + '? Klik lagi';
+    const ccNames = Array.isArray(preview.cc) && preview.cc.length
+      ? ' (CC ' + preview.cc.map(c => c.name || c.email).join(', ') + ')' : '';
+    btn.textContent = 'Yakin kirim ke ' + (preview.toName || preview.to) + ccNames + '? Klik lagi';
     clearTimeout(kirimEmail.armTimer);
     kirimEmail.armTimer = setTimeout(kirimEmailDisarm, 8000);
     return;
