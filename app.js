@@ -15,11 +15,11 @@
   }
   window.pmoLoadXlsx = function () {
     if (window.XLSX) return Promise.resolve(window.XLSX);
-    return loadScript('xlsx-lib.js?v=4.2.0').then(function () { return window.XLSX; });
+    return loadScript('xlsx-lib.js?v=4.2.1').then(function () { return window.XLSX; });
   };
   window.pmoLoadReport = function () {
     if (window.pmoExport && window.pmoExport.generateWeeklyPpt) return Promise.resolve(window.pmoExport);
-    return window.pmoLoadXlsx().then(function () { return loadScript('report-lib.js?v=4.2.0'); }).then(function () {
+    return window.pmoLoadXlsx().then(function () { return loadScript('report-lib.js?v=4.2.1'); }).then(function () {
       if (window.__pmoSrcExport) Object.assign(window.pmoExport, window.__pmoSrcExport);
       return window.pmoExport;
     });
@@ -2900,7 +2900,9 @@ $('pic-emails-close').onclick = () => $('pic-emails-dialog').close();
 
 /* ---------- Kirim Email: preview + kirim sekarang (khusus admin) ----------
    Preview disusun Worker dari data terbaru, sama persis dengan email
-   jadwal Rabu, lalu ditampilkan di iframe sandbox. Alamat tujuan
+   jadwal Rabu, lalu ditampilkan di wadah Shadow DOM (iframe srcdoc
+   di dalam dialog modal kadang tampil kosong di Chrome setelah
+   scroll/buka ulang walau isinya ada). Alamat tujuan
    hanya datang dari respons Worker ke admin yang sudah login. */
 const kirimEmail = { preview: null, pics: null, documentPics: null, supervisors: null, armed: false, armTimer: null, sending: false, loadSeq: 0 };
 function kirimEmailDisarm() {
@@ -3018,8 +3020,15 @@ async function kirimEmailLoadPreview() {
     $('kirim-email-meta').hidden = false;
     $('kirim-email-state').hidden = true;
     const frame = $('kirim-email-frame');
-    frame.srcdoc = preview.html || '';
+    if (!frame.shadowRoot) frame.attachShadow({ mode: 'open' });
+    frame.shadowRoot.innerHTML =
+      '<style>:host{display:block}div{color:#111;background:#fff}' +
+      'a{color:#1440a0}</style><div>' + (preview.html || '') + '</div>';
+    frame.shadowRoot.querySelectorAll('a').forEach(a => {
+      a.target = '_blank'; a.rel = 'noopener noreferrer';
+    });
     frame.hidden = false;
+    frame.scrollTop = 0;
   } catch (e) {
     if (seq !== kirimEmail.loadSeq) return;
     kirimEmailShowState(e.message || 'Preview email gagal dimuat.', true);

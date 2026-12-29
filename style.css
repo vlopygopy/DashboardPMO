@@ -909,7 +909,8 @@ table.odoo-assignee-table tr.odoo-assignee-group-start td{
 .kirim-email-state p{margin:0;font-size:14px;font-weight:700;color:var(--ink-soft);line-height:1.55}
 .kirim-email-state .btn{margin-top:14px}
 #kirim-email-frame{display:block;width:100%;height:min(40vh,440px);margin-top:16px;
-  border:2.5px solid var(--ink,#26203a);border-radius:16px;background:#fff}
+  border:2.5px solid var(--ink,#26203a);border-radius:16px;background:#fff;color:#111;
+  overflow:auto;padding:16px;box-sizing:border-box}
 #kirim-email-status{margin-top:12px;font-weight:700;overflow-wrap:anywhere}
 .kirim-email-note{margin-top:10px}
 .kirim-email-actions{flex-wrap:wrap}
